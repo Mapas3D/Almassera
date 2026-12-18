@@ -1,0 +1,78 @@
+# Almàssera · Atlas 3D de l'Horta
+
+Mapa 3D de Almàssera (València) en **un único `index.html`** (MapLibre GL, datos abiertos incrustados): edificios con altura LiDAR, huerta y acequias, sol real, tiempo, metro simulado y una simulación de la vida del pueblo (personas y coches).
+
+## Publicar (GitHub Pages)
+
+1. Crea un repositorio vacío en GitHub (p. ej. `almassera-3d`) y sube este contenido:
+   ```bash
+   git remote add origin git@github.com:TU_USUARIO/almassera-3d.git
+   git push -u origin main
+   ```
+2. En el repositorio: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+3. El flujo `.github/workflows/pages.yml` publica la web en cada `push` a `main`:
+   `https://TU_USUARIO.github.io/almassera-3d/`.
+
+Para probarlo en local basta un servidor estático (no abras el HTML con `file://`):
+```bash
+python3 -m http.server 8000   # y abre http://localhost:8000
+```
+
+## Datos de OpenStreetMap incrustados (sin Overpass)
+
+`index.html` lleva un bloque `/*OSM:BEGIN*/const OSM=…;/*OSM:END*/`. Si vale `null`, la página consulta Overpass al abrirse; si contiene datos, no hace ninguna petición a Overpass (lugares, paradas, calles y acequias salen del propio archivo). El límite municipal va aparte, en la constante `BOUND` (Catastro).
+
+1. Ejecuta esta consulta en <https://overpass-turbo.eu> y exporta **Datos en bruto → JSON** como `export.json`:
+   ```
+   [out:json][timeout:90];
+   rel["boundary"="administrative"]["admin_level"="8"]["name"~"Alm[aà]ssera"];map_to_area->.a;
+   (
+     nwr(area.a)[~"^(tourism|amenity|shop|leisure|historic)$"~"."][name];
+     nwr(area.a)[highway=bus_stop];
+     nwr(area.a)[railway~"^(tram_stop|station)$"];
+     way(area.a)["highway"~"^(residential|service|unclassified|tertiary|secondary|primary|living_street|pedestrian|footway|path|cycleway|track)$"];
+     way(area.a)["waterway"~"^(canal|ditch|drain|stream)$"];
+   );
+   out geom tags;
+   ```
+2. Incrústalo (filtra al término municipal con `BOUND` y recorta las etiquetas):
+   ```bash
+   python3 tools/embed_osm.py export.json index.html
+   ```
+   El script imprime un resumen y comprueba que aparecen los colegios, las guarderías y las tres calles de acceso (si falta alguna, ajusta el nombre en OSM o la expresión `ACC` de `index.html`). Se puede repetir cuando OSM cambie.
+
+## Vida del pueblo: qué simula y con qué supuestos
+
+| Elemento | Regla |
+|---|---|
+| **CEIP Carraixet** | L–J 9:00–16:30, V hasta 13:15 |
+| **Palma Almàssera** (antes «Col·legi Yocris» en OSM) | L–V 9:00–16:30 |
+| Junio y septiembre | jornada intensiva, salida a las 13:00 · julio y agosto sin clase |
+| **Guarderías** Pati-Pati y Rondalles 2 | horario **estimado**: entrada 8:00–9:30, salida 12:45–13:30 y 16:30–17:30 (cerradas en agosto) |
+| **Mercado** | miércoles y jueves 7:00–14:00, pico hacia las 10:00 |
+| **Metro** | siempre hay gente en el andén; sube desde 3 min antes de cada tren (horario teórico FGV) |
+| **Hora punta de coches** | L–V, 8–9 h (salida, hacia fuera) y 18–19 h (regreso, hacia dentro) por Camí de la Mar, Camí de les Cases de Bacena y Carrer del Cardenal Benlloch |
+
+Solo se tratan como centros escolares los dos colegios y las dos guarderías; cualquier otro `school`/`kindergarten` de OSM aparece en el mapa pero no genera tráfico escolar.
+Rondalles 2 no figura en OSM: se añade a mano en `EXTRA_POI` (39.5124834, -0.3557554). Los horarios están en la función `schoolWin()`.
+Las densidades se ajustan en `frame()`: `tp` (personas) y `tc` (coches de fondo), `commute()` (hora punta), `mt` (mercado) y `cap` en `buildAtt()` (colegios, metro).
+
+## Replicar el atlas en otro municipio
+
+1. **Centro y nombre**: cambia `C` (centro), el nombre en el título/HTML y el regex `"Alm[aà]ssera"` de las consultas Overpass.
+2. **Límite municipal** (`BOUND`): anillos `[lon,lat]` del término, p. ej. desde Catastro INSPIRE (cadastral zoning) o desde la relación administrativa de OSM. Todo lo demás se filtra con él.
+3. **OSM**: sección anterior.
+4. **Edificios** (`LIDV`): volúmenes del Catastro con altura medida en el LiDAR (ICV/PNOA, 1 m). Sin `LIDV`, la página usa los edificios de OSM con alturas estimadas y permite cargar un MDSnE (`mdsne_almassera.tif`) en ⚙️ Avanzado.
+5. **Parcelas** (`PARC`) y **árboles** (`TREES`): también de Catastro y LiDAR; son opcionales.
+6. **Metro** (`METRO_DATA`, `METRO_SIM`): salen del GTFS oficial de FGV (parada, calendario y trazado). Adáptalo a tu red o desactiva la capa.
+7. **Servicios en vivo**: DGT y Renfe pasan por un Worker de Cloudflare (`PROXY_FIJO`). Crea el tuyo y sustituye la URL; sin proxy esas capas pueden fallar por CORS.
+8. **Colegios**: edita `RE_COLE`, `RE_GUARD`, `EXTRA_POI` y `schoolWin()`.
+
+> Los scripts que generaron `LIDV`, `PARC`, `TREES` y `METRO_*` no están en este repositorio; solo está `tools/embed_osm.py`.
+
+## Archivos opcionales que la página intenta cargar
+`img/metrovalencia.png` (icono de la estación), `mdsne_almassera.tif` y `alturas_lidar.json` (alturas LiDAR). Si faltan, la página funciona igualmente con alternativas.
+
+## Créditos y licencias de los datos
+© OpenStreetMap contributors (ODbL) · OpenFreeMap · IGN/PNOA · AWS Terrarium · Open-Meteo · OpenSky · ICV (LiDAR-PNOA 2015, CC BY 4.0) · FGV (GTFS Metrovalencia) · D.G. del Catastro (CC BY 4.0).
+Añade tú la licencia del código (`LICENSE`) antes de publicar.
