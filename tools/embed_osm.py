@@ -23,8 +23,8 @@ CHECKS = {  # lo que la simulación espera encontrar
     'guarderías': (re.compile(r'pati[\s-]*pati|rondalles', re.I), ('kindergarten',)),
 }
 ACCESOS = {
-    'Camí de la Mar': re.compile(r'cam[ií] (de )?(la )?mar\b', re.I),
-    'Camí de les Cases de Bacena': re.compile(r'cases de bacena', re.I),
+    'Avinguda del Mar': re.compile(r'av(inguda|enida|\.)? ?(del |de la )?mar\b', re.I),
+    'Camí de les Cases de Bàrcena': re.compile(r'cases de b[aà]r?cena', re.I),
     'Carrer del Cardenal Benlloch': re.compile(r'cardenal benlloch', re.I),
 }
 
@@ -42,6 +42,24 @@ def pip(pt, rings):
         if c:
             return True
     return False
+
+
+ACC_BUFFER_M = 1000   # los accesos al núcleo se conservan hasta 1 km fuera del término, para que los coches entren por ellos
+
+
+def dist_boundary_m(pt, rings):
+    import math
+    kx, ky = 111320 * math.cos(math.radians(39.5)), 110570
+    best = 1e18
+    for r in rings:
+        for i in range(len(r) - 1):
+            ax, ay = r[i][0] * kx, r[i][1] * ky
+            bx, by = r[i + 1][0] * kx, r[i + 1][1] * ky
+            px, py = pt[0] * kx, pt[1] * ky
+            dx, dy = bx - ax, by - ay
+            u = 0 if dx == dy == 0 else max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy)))
+            best = min(best, math.hypot(px - ax - u * dx, py - ay - u * dy))
+    return best
 
 
 def load_bound(html):
@@ -126,8 +144,10 @@ def main(exp, html_path):
             continue
         dentro = sum(pip(p, rings) for p in g) / len(g)
         if dentro < .5:
-            drop['vias_fuera'] += 1
-            continue
+            acceso = ish and any(rx.search(t.get('name', '')) for rx in ACCESOS.values())
+            if not (acceso and min(dist_boundary_m(p, rings) for p in g) <= ACC_BUFFER_M):
+                drop['vias_fuera'] += 1
+                continue
         (ww if isw else hw).append([trim(t, WW_KEEP if isw else HW_KEEP), enc(g)])
 
     blob = json.dumps({'v': 1, 'poi': poi, 'hw': hw, 'ww': ww}, ensure_ascii=False, separators=(',', ':'))

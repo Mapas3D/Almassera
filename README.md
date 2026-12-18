@@ -39,7 +39,7 @@ python3 -m http.server 8000   # y abre http://localhost:8000
    ```bash
    python3 tools/embed_osm.py export.json index.html
    ```
-   El script imprime un resumen y comprueba que aparecen los colegios, las guarderías y las tres calles de acceso (si falta alguna, ajusta el nombre en OSM o la expresión `ACC` de `index.html`). Se puede repetir cuando OSM cambie.
+   Las tres calles de acceso se conservan hasta 1 km fuera del término (la de Cases de Bàrcena queda fuera de él). El script imprime un resumen y comprueba que aparecen los colegios, las guarderías y las tres calles de acceso (si falta alguna, ajusta el nombre en OSM o la expresión `ACC` de `index.html`). Se puede repetir cuando OSM cambie.
 
 ## Vida del pueblo: qué simula y con qué supuestos
 
@@ -51,7 +51,7 @@ python3 -m http.server 8000   # y abre http://localhost:8000
 | **Guarderías** Pati-Pati y Rondalles 2 | horario **estimado**: entrada 8:00–9:30, salida 12:45–13:30 y 16:30–17:30 (cerradas en agosto) |
 | **Mercado** | miércoles y jueves 7:00–14:00, pico hacia las 10:00 |
 | **Metro** | siempre hay gente en el andén; sube desde 3 min antes de cada tren (horario teórico FGV) |
-| **Hora punta de coches** | L–V, 8–9 h (salida, hacia fuera) y 18–19 h (regreso, hacia dentro) por Camí de la Mar, Camí de les Cases de Bacena y Carrer del Cardenal Benlloch |
+| **Hora punta de coches** | L–V, 8–9 h (salida, hacia fuera) y 18–19 h (regreso, hacia dentro) por Avinguda del Mar, Camí de les Cases de Bàrcena (así figura en OSM) y Carrer del Cardenal Benlloch |
 
 Solo se tratan como centros escolares los dos colegios y las dos guarderías; cualquier otro `school`/`kindergarten` de OSM aparece en el mapa pero no genera tráfico escolar.
 Rondalles 2 no figura en OSM: se añade a mano en `EXTRA_POI` (39.5124834, -0.3557554). Los horarios están en la función `schoolWin()`.
