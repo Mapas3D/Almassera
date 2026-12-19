@@ -57,6 +57,20 @@ Solo se tratan como centros escolares los dos colegios y las dos guarderías; cu
 Rondalles 2 no figura en OSM: se añade a mano en `EXTRA_POI` (39.5124834, -0.3557554). Los horarios están en la función `schoolWin()`.
 Las densidades se ajustan en `frame()`: `tp` (personas) y `tc` (coches de fondo), `commute()` (hora punta), `mt` (mercado) y `cap` en `buildAtt()` (colegios, metro).
 
+## Contexto urbano: edificios de los municipios vecinos
+
+`index.html` lleva otro bloque `/*CTX:BEGIN*/const CTX=…;/*CTX:END*/` con los edificios de Alboraya, Tavernes Blanques, Bonrepòs i Mirambell y Cases de Bàrcena en una franja de 600 m alrededor del término. Se dibujan como volúmenes simples, semitransparentes y cada vez más claros hacia fuera, para que destaquen los de Almàssera. Se activan o desactivan con «Edificios de municipios vecinos».
+
+1. Exporta de Overpass Turbo (JSON):
+   ```
+   [out:json][timeout:120];
+   rel["boundary"="administrative"]["admin_level"="8"]["name"~"Alm[aà]ssera"]->.r;
+   way(around.r:600)["building"];
+   out geom tags;
+   ```
+2. Incrústalo: `python3 tools/embed_context.py export_edificios.json index.html`
+   Descarta los edificios cuyo centro cae dentro del término (esos salen del Catastro/LiDAR), los de menos de 14 m² y estima la altura (plantas × 3,1 m, o un valor por tipo de edificio; en OSM casi ninguno trae altura).
+
 ## Tráfico, aspecto y agua (v2)
 
 - **Convivencia coche–peatón.** Cada coche circula por su carril derecho; los peatones caminan por la acera (a 3,4–4 m del eje) y cruzan en los nudos. Los coches guardan distancia con el de delante, frenan ante peatones que van delante o que van a cruzar, ceden el paso en los cruces (orden fijo, sin bloqueos) y esperan antes del nudo si el tramo siguiente está lleno o reservado. Cada tramo admite 1 coche cada 20 m (28 m en los accesos, 55 m en la Carretera de Barcelona). En las horas del mercado las calles del mercado se cierran al tráfico. Parámetros: `CS`, `capOf()`, `traffic()`, `xyAt()`.
