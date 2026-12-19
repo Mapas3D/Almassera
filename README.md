@@ -51,11 +51,18 @@ python3 -m http.server 8000   # y abre http://localhost:8000
 | **Guarderías** Pati-Pati y Rondalles 2 | horario **estimado**: entrada 8:00–9:30, salida 12:45–13:30 y 16:30–17:30 (cerradas en agosto) |
 | **Mercado** | miércoles y jueves 7:00–14:00, pico hacia las 10:00 |
 | **Metro** | siempre hay gente en el andén; sube desde 3 min antes de cada tren (horario teórico FGV) |
-| **Hora punta de coches** | L–V, 8–9 h (salida, hacia fuera) y 18–19 h (regreso, hacia dentro) por Avinguda del Mar, Camí de les Cases de Bàrcena (así figura en OSM) y Carrer del Cardenal Benlloch |
+| **Hora punta de coches** | L–V, hasta 28 coches: 8–9 h (salida, hacia fuera) y 18–19 h (regreso, hacia dentro) por Avinguda del Mar, Camí de les Cases de Bàrcena (así figura en OSM) y Carrer del Cardenal Benlloch |
 
 Solo se tratan como centros escolares los dos colegios y las dos guarderías; cualquier otro `school`/`kindergarten` de OSM aparece en el mapa pero no genera tráfico escolar.
 Rondalles 2 no figura en OSM: se añade a mano en `EXTRA_POI` (39.5124834, -0.3557554). Los horarios están en la función `schoolWin()`.
 Las densidades se ajustan en `frame()`: `tp` (personas) y `tc` (coches de fondo), `commute()` (hora punta), `mt` (mercado) y `cap` en `buildAtt()` (colegios, metro).
+
+## Tráfico, aspecto y agua (v2)
+
+- **Convivencia coche–peatón.** Cada coche circula por su carril derecho; los peatones caminan por la acera (a 3,4–4 m del eje) y cruzan en los nudos. Los coches guardan distancia con el de delante, frenan ante peatones que van delante o que van a cruzar, ceden el paso en los cruces (orden fijo, sin bloqueos) y esperan antes del nudo si el tramo siguiente está lleno o reservado. Cada tramo admite 1 coche cada 20 m (28 m en los accesos, 55 m en la Carretera de Barcelona). En las horas del mercado las calles del mercado se cierran al tráfico. Parámetros: `CS`, `capOf()`, `traffic()`, `xyAt()`.
+- **Accesos en hora punta.** 28 coches como máximo repartidos por Avinguda del Mar, Camí de les Cases de Bàrcena y Carrer del Cardenal Benlloch. La Carretera de Barcelona (CV-3001) queda fuera del término municipal (continúa el Camí de les Cases de Bàrcena) y no tiene coches propios.
+- **Edificios.** Paleta cálida de ocres, arenas y barro (`WARM`, `UC`, `ROOFF`, `RT` en `decodeLV()`), con variación por edificio; cubiertas planas en tonos tierra y luz solar ligeramente cálida.
+- **Agua.** Las acequias se dibujan como cauce de tierra fino; solo las de superficie llevan un hilo de agua tenue (los tramos entubados casi no se ven). El Barranc del Carraixet se dibuja con un lecho de grava de ~35 m y un hilo de agua en el centro, tomando su trazado de las teselas del mapa base (`carrUpdate()`).
 
 ## Replicar el atlas en otro municipio
 
