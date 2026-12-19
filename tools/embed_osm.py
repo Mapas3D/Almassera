@@ -14,7 +14,7 @@ POI_KEEP = ['name', 'historic', 'tourism', 'amenity', 'shop', 'leisure', 'highwa
             'contact:website', 'phone', 'contact:phone', 'opening_hours', 'description:es', 'description:ca',
             'image', 'wikimedia_commons']
 HW_RE = re.compile(r'^(residential|service|unclassified|tertiary|secondary|primary|living_street|pedestrian|footway|path|cycleway|track)$')
-HW_KEEP = ['highway', 'name', 'maxspeed', 'access', 'service']
+HW_KEEP = ['highway', 'name', 'maxspeed', 'access', 'service', 'oneway', 'junction']
 WW_RE = re.compile(r'^(canal|ditch|drain|stream)$')
 WW_KEEP = ['waterway', 'name']
 
@@ -23,6 +23,7 @@ CHECKS = {  # lo que la simulación espera encontrar
     'guarderías': (re.compile(r'pati[\s-]*pati|rondalles', re.I), ('kindergarten',)),
 }
 ACCESOS = {
+    'Carretera de Barcelona': re.compile(r'carretera (de )?(val[eè]ncia a )?barcelona', re.I),
     'Avinguda del Mar': re.compile(r'av(inguda|enida|\.)? ?(del |de la )?mar\b', re.I),
     'Camí de les Cases de Bàrcena': re.compile(r'cases de b[aà]r?cena', re.I),
     'Carrer del Cardenal Benlloch': re.compile(r'cardenal benlloch', re.I),
