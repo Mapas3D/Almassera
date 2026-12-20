@@ -39,6 +39,7 @@ input[type=range]{accent-color:var(--teal);width:150px}
 .gp .dot{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:14px;border:2px solid #fff;box-shadow:0 1px 3px #0003}
 .gp b{margin-left:auto;background:#0001;border-radius:10px;padding:0 7px;font-size:11px}
 #pl .gp .it{padding:4px 0 4px 38px;font-size:12px;cursor:pointer;border:0}#pl .gp .it:hover{color:var(--teal)}
+#cxp{position:absolute;left:12px;bottom:74px;font-size:11px;background:var(--glass);border-radius:10px;padding:4px 10px;color:#555;display:none}@media(max-width:700px){#cxp{display:none!important}}
 #hint{position:absolute;left:12px;bottom:40px;font-size:11px;background:var(--glass);border-radius:10px;padding:4px 10px;color:#555}
 @media(max-width:700px){#hint{display:none}}
 #wx{position:relative;overflow:hidden;transition:background 1.5s}
@@ -71,59 +72,58 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 <input id="bq" placeholder="🔍 Buscar calle o dirección…" style="width:100%;margin-top:8px;padding:7px 10px;border:1px solid #0002;border-radius:10px;font:inherit"><div id="br"></div>
 <div id="wx"><span id="we">⛅</span><div><b id="wt">–</b><br><small id="wd">cargando…</small></div><div id="wm" style="margin-left:auto;font-size:24px">🌙</div></div>
 <div id="rn"></div><div id="rnl">🌧️ Probabilidad de lluvia · próximas 12 h</div>
-<div id="st"><div>💨 Viento<b id="sv">–</b></div><div>🌫️ Aire<b id="sa">–</b></div><div>🌅 Sol<b id="sr">–</b></div><div>📍 Lugares<b id="sp">–</b></div></div>
+<div id="st"><div>💨 Viento<b id="sv">–</b></div><div>🌫️ Aire<b id="sa">–</b></div><div>🌅 Sol<b id="sr">–</b></div><div>📍 Puntos de interés<b id="sp">–</b></div></div>
 <div id="live" title="En vivo: vuelos · trenes · incidencias de la DGT"><a id="gf" href="#" title="Ver los aviones en el mapa">✈️ <b id="sf">–</b></a> &nbsp;<a id="gt" href="#" title="Ver los trenes en el mapa">🚆 <b id="stn">–</b></a> &nbsp;<a id="gd" href="#" title="Ver las incidencias en el mapa">🚧 <b id="si">–</b></a></div><div hidden><b id="sb"></b><b id="sar"></b><b id="ss"></b></div></div>
-<div class="p" id="lay"><h3>CAPAS</h3>
-<details open><summary>🏙️ Pueblo</summary><div class="gb">
-<label><input type="checkbox" data-l="bld" checked> Edificios 3D</label><small id="lidst" style="display:block;color:#777;margin:-2px 0 4px 22px">📏 Calculando alturas…</small>
-<label><input type="checkbox" data-l="sombras" checked> Sombras</label>
-<label><input type="checkbox" id="mdc" checked> Lugares destacados en 3D</label>
-<label><input type="checkbox" id="vd" checked> Vida del pueblo (personas y vehículos)</label>
-<label><input type="checkbox" data-l="horta" checked> Huerta (suelo agrícola)</label>
-<label><input type="checkbox" data-l="limite" checked> Término municipal</label>
-<label><input type="checkbox" data-l="mask" checked> Atenuar el entorno</label>
-<label><input type="checkbox" data-l="ctx" checked> Edificios de municipios vecinos</label>
-<label><input type="checkbox" id="ter" checked> Relieve</label>
-<label><input type="checkbox" id="etq" checked> Etiquetas del mapa</label>
-<label>Simular día <select id="dsel"><option value="">Hoy</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles (mercado)</option><option value="4">Jueves (mercado)</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label></div></details>
-<details><summary>🌳 Naturaleza y juegos</summary><div class="gb">
-<label><input type="checkbox" id="nag" checked> 💧 Agua animada (acequias y balsas)</label>
-<label><input type="checkbox" id="nar" checked> 🌳 Árboles (LiDAR ICV 2015) <span class="ct" id="cta"></span></label>
-<label><input type="checkbox" id="npi" checked> ⚽ Pistas deportivas <span class="ct" id="ctp"></span></label>
-<label><input type="checkbox" id="pnc" checked> 🏗️ Parque Norte (en proyecto)</label>
-<span hidden><button id="pnb"></button><button id="pnx"></button><small id="pnt"></small></span>
-<label><input type="checkbox" id="njg" checked> 🛝 Columpios y toboganes <span class="ct" id="ctj"></span></label></div></details>
+<div class="p" id="lay"><h3>EXPLORA</h3>
+<details open><summary>🎬 Simulación</summary><div class="gb">
+<label>Día <select id="dsel"><option value="">Hoy</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles (mercado)</option><option value="4">Jueves (mercado)</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+<label>Tiempo <select id="wxs" style="width:100%"><option value="">Tiempo real</option><option value="sol">☀️ Soleado</option><option value="nub">☁️ Nublado</option><option value="llu">🌧️ Lluvia</option><option value="nie">❄️ Nieve</option><option value="nbl">🌫️ Niebla</option><option value="tor">⛈️ Tormenta</option></select></label></div></details>
 <details><summary>🛰️ Ortofotos y mapas</summary><div class="gb">
-<select id="hist" style="width:100%"><option value="">Sin ortofoto</option><option value="pnoa">Actual · PNOA (IGN)</option><optgroup label="ICV (Comunitat Valenciana)"><option value="icv:0202_2023CVAL0025">2023 (ICV)</option><option value="icv:0202_2019CVAL0025">2019 (ICV)</option><option value="icv:0202_1956AMSB0050">Vuelo americano 1956-57 (ICV)</option><option value="icv:0202_1945AMSA0050">Vuelo americano 1945-46 (ICV)</option></optgroup><optgroup label="IGN"><option value="PNOA2006">2006 (IGN)</option><option value="OLISTAT">1997-98 OLISTAT (IGN)</option><option value="AMS_1956-1957">Vuelo americano 1956-57 (IGN)</option></optgroup></select>
+<select id="hist" style="width:100%"><option value="">Sin ortofoto</option><option value="pnoa">Actual · PNOA (IGN)</option><optgroup label="ICV (Comunitat Valenciana)"><option value="icv:0202_2023CVAL0025">2023 (ICV)</option><option value="icv:0202_2019CVAL0025">2019 (ICV)</option><option value="icv:0202_1956AMSB0050">Vuelo americano 1956-57 (ICV)</option><option value="icv:0202_1945AMSA0050">Vuelo americano 1945-46 (ICV)</option></optgroup></select>
 <label>Transparencia <input id="ho" type="range" min="0" max="1" step=".05" value=".9" style="width:100px"></label>
-<label><input type="checkbox" data-l="ignbase"> 🗺️ Mapa base IGN</label>
 <label><input type="checkbox" data-l="portales"> 🏠 Portales (Cartociudad)</label>
 <label><input type="checkbox" id="pcc"> 📐 Parcelas catastrales (Catastro 2026)</label></div></details>
-<details open><summary>📡 En vivo</summary><div class="gb">
-<label><input type="checkbox" data-l="fl" checked> ✈️ Vuelos <span class="ct" id="ctf"></span></label>
-<label><input type="checkbox" id="mtc" checked> 🚇 Metro simulado (horario teórico)</label>
-<button class="alt" id="mdemo">🚇 Ver un metro ahora</button>
-<label><input type="checkbox" data-l="trenes" checked> 🚆 Trenes C6 (Cercanías) <span class="ct" id="ctt"></span></label>
-<label><input type="checkbox" data-l="dgt" checked> 🚧 Incidencias de tráfico (DGT) <span class="ct" id="ctd"></span></label>
-<label><input type="checkbox" id="fxc" checked> 🌦️ Efectos del tiempo en el mapa</label>
-<select id="wxs" style="width:100%"><option value="">Tiempo real</option><option value="sol">☀️ Soleado</option><option value="nub">☁️ Nublado</option><option value="llu">🌧️ Lluvia</option><option value="nie">❄️ Nieve</option><option value="nbl">🌫️ Niebla</option><option value="tor">⛈️ Tormenta</option></select></div></details>
-<details><summary>🎓 Educación y herramientas</summary><div class="gb">
-<label><input type="checkbox" id="edu"> Modo escolar (coordenadas y medir)</label>
-<button class="alt" id="shot">📷 Captura</button> <button class="alt" id="exp">⬇ GeoJSON</button> <button class="alt" id="ld">⬇ JSON-LD</button></div></details>
-<details><summary>⚙️ Avanzado</summary><div class="gb"><small>Token de Mapillary</small><input id="mt" style="width:100%;padding:5px 8px;border:1px solid #0002;border-radius:8px;font:inherit"><label><input type="checkbox" id="mp"> Solo fotos 360º</label><small>Alturas LiDAR: elige el fichero mdsne_almassera.tif</small><input type="file" id="lf" accept=".tif,.tiff" style="width:100%;font-size:11px"><small>Intermediario de Cloudflare (dirección de tu Worker)</small><input id="px" placeholder="https://nombre.usuario.workers.dev" style="width:100%;padding:5px 8px;border:1px solid #0002;border-radius:8px;font:inherit"></div></details></div>
+<details><summary>🧰 Herramientas</summary><div class="gb">
+<button class="alt" id="shot">📷 Captura</button> <button class="alt" id="exp">⬇ GeoJSON</button> <button class="alt" id="ld">⬇ JSON-LD</button><br>
+<button class="alt" id="mdr" style="margin-top:6px">📏 Medir</button> <button class="alt" id="mcl">Borrar</button><div id="md" style="margin:6px 0 0;font-size:12px;color:#555">Activa «Medir» y haz clic en el mapa</div></div></details>
+<!-- Capas que se quedan activas por defecto (el código las usa; no se ofrecen en el panel) -->
+<div id="defs" hidden>
+<label><input type="checkbox" data-l="bld" checked></label><small id="lidst"></small>
+<label><input type="checkbox" data-l="sombras" checked></label>
+<label><input type="checkbox" id="mdc" checked></label>
+<label><input type="checkbox" id="vd" checked></label>
+<label><input type="checkbox" data-l="horta" checked></label>
+<label><input type="checkbox" data-l="limite" checked></label>
+<label><input type="checkbox" data-l="mask" checked></label>
+<label><input type="checkbox" data-l="ctx" checked></label>
+<label><input type="checkbox" id="ter" checked></label>
+<label><input type="checkbox" id="etq" checked></label>
+<label><input type="checkbox" id="nag" checked></label>
+<label><input type="checkbox" id="nar" checked><span class="ct" id="cta"></span></label>
+<label><input type="checkbox" id="npi" checked><span class="ct" id="ctp"></span></label>
+<label><input type="checkbox" id="pnc" checked></label>
+<span><button id="pnb"></button><button id="pnx"></button><small id="pnt"></small></span>
+<label><input type="checkbox" id="njg" checked><span class="ct" id="ctj"></span></label>
+<label><input type="checkbox" data-l="fl" checked><span class="ct" id="ctf"></span></label>
+<label><input type="checkbox" id="mtc" checked></label><button id="mdemo"></button>
+<label><input type="checkbox" data-l="trenes" checked><span class="ct" id="ctt"></span></label>
+<label><input type="checkbox" data-l="dgt" checked><span class="ct" id="ctd"></span></label>
+<label><input type="checkbox" id="fxc" checked></label>
+<label><input type="checkbox" data-l="ace" checked></label>
+<label><input type="checkbox" data-l="media" checked></label>
+<input id="mt"><input type="checkbox" id="mp"><input type="file" id="lf"><input id="px">
+</div></div>
 <div class="p" id="ab"><h3>DESCUBRE ALMÀSSERA</h3><small>Pueblo de l'Horta Nord, en la margen izquierda del Barranc del Carraixet y rodeado de huerta (con cultivo de chufa) y una red histórica de acequias. Destacan el Museu de l'Horta, la Casa Llopis y la iglesia, que guarda la arqueta del Miracle dels Peixets.</small><br><br><small><b>Cómo llegar:</b> 🚇 Metrovalencia, línea 3 (Rafelbunyol–Aeroport), estación Almàssera. 🚌 Autobuses 16, 70, 110, 111 y 119N (según Moovit; confirma líneas y horarios con el operador). 🚆 Cercanías C6 en Alboraia–Peris Aragó.</small><br><a href="https://www.comunitatvalenciana.com/es/valencia/almassera" target="_blank">Turisme CV</a> · <a href="https://turisme.dival.es/en/?p=69124" target="_blank">Turisme Diputación</a> · <a href="https://www.almassera.es/es/portada" target="_blank">Ayuntamiento</a></div>
 <div class="p" id="cp">© 2026 Gersón Beltrán · elaborado a partir de datos abiertos<br><span id="vis"></span></div></div>
-<div class="p" id="pl"><h3>LUGARES</h3><input id="q" placeholder="Buscar lugar…"><div style="margin-bottom:6px"><button class="alt" id="ga">Todos</button> <button class="alt" id="gn">Ninguno</button></div><div id="ll">cargando…</div>
+<div class="p" id="pl"><h3>PUNTOS DE INTERÉS</h3><input id="q" placeholder="Buscar punto de interés…"><div style="margin-bottom:6px"><button class="alt" id="ga">Todos</button> <button class="alt" id="gn">Ninguno</button></div><div id="ll">cargando…</div>
 <h3 style="margin-top:10px">OTRAS CAPAS</h3>
-<label style="display:block;margin:4px 0"><input type="checkbox" data-l="ace" checked> 🌊 Acequias y canales</label>
-<label style="display:block;margin:4px 0"><input type="checkbox" id="mlc" checked> 📷 Fotos de calle</label>
-<label style="display:block;margin:4px 0"><input type="checkbox" data-l="media" checked> 📖 Fotos y vídeos (Wikipedia, Commons)</label></div>
+<label style="display:block;margin:4px 0"><input type="checkbox" id="mlc" checked> 📷 Fotos Vía Verde</label></div>
+<div id="cxp"></div>
 <div class="p" id="bar">
 <span id="sunl">☀</span><span id="amb"></span><input id="hr" type="range" min="0" max="24" step=".1"><button class="alt" id="now">Ahora</button><button class="alt" id="bd">☀️ Día</button><button class="alt" id="ba">🌇 Atardecer</button><button class="alt" id="bn">🌙 Noche</button>
 <span>Altura</span><input id="hh" type="range" min=".5" max="3" step=".1" value="1" style="width:90px">
 <span>Relieve</span><input id="ex" type="range" min="0" max="4" step=".25" value="1.5" style="width:90px">
 <button class="alt" id="home">⌂ Municipio</button><button id="orb">⟳ Órbita</button><button id="tour">▶ Recorrido</button></div>
-<div class="p" id="ed" style="display:none;bottom:80px;right:12px;width:260px"><h3>MODO ESCOLAR</h3><div id="cx">Mueve el ratón por el mapa</div><label><input type="checkbox" id="mudo"> Mapa mudo (sin nombres)</label><br><button class="alt" id="mdr">📏 Medir</button> <button class="alt" id="mcl">Borrar</button><div id="md" style="margin:6px 0">Activa «Medir» y haz clic en el mapa</div><small>Referencia oficial: ETRS89 y UTM huso 30N (RD 1071/2007). Se considera equivalente a WGS84 a escala escolar.</small></div>
 <div id="hint">🖱 Arrastrar: mover · Mayús, Alt o clic derecho + arrastrar: girar e inclinar · Rueda: zoom · O usa los botones ⟲ ⟳ ⤒ ⤓</div>
 <div id="msg"></div><div id="cr">© OpenStreetMap · OpenFreeMap · IGN · AWS Terrarium · Open-Meteo · OpenSky · ICV (LiDAR-PNOA 2015, CC BY 4.0) · FGV (horarios Metrovalencia) · D.G. del Catastro (CC BY 4.0)</div>
 <script>
@@ -376,7 +376,7 @@ async function icvWMS(n){const b=`https://terramapas.icv.gva.es/${n}`;let L=n,c=
  try{const x=new DOMParser().parseFromString(await(await fetch(b+'?service=WMS&version=1.3.0&request=GetCapabilities')).text(),'text/xml');
   L=x.querySelector('Layer > Name')?.textContent||n;const t=[...x.querySelectorAll('CRS,SRS')].map(e=>e.textContent);if(!t.includes('EPSG:3857')&&t.includes('EPSG:900913'))c='EPSG:900913'}catch(e){}
  return `${b}?service=WMS&request=GetMap&version=1.1.1&layers=${encodeURIComponent(L)}&styles=&format=image/jpeg&width=256&height=256&srs=${c}&bbox={bbox-epsg-3857}`}
-$('hist').onchange=async e=>{const v=e.target.value;map.setLayoutProperty('ortho','visibility',v==='pnoa'?'visible':'none');if(!v||v==='pnoa')return map.setLayoutProperty('hist','visibility','none');
+$('hist').onchange=async e=>{const v=e.target.value;map.getLayer('horta')&&map.setLayoutProperty('horta','visibility',v?'none':'visible');map.setLayoutProperty('ortho','visibility',v==='pnoa'?'visible':'none');if(!v||v==='pnoa')return map.setLayoutProperty('hist','visibility','none');
  map.getSource('hist').setTiles([v.startsWith('icv:')?await icvWMS(v.slice(4)):WMS(v)]);map.setLayoutProperty('hist','visibility','visible');if(v.startsWith('icv:'))toast('Ortofoto del ICV · si no cubre la zona, prueba otra fecha')};
 $('ho').oninput=e=>['hist','ortho'].forEach(l=>map.setPaintProperty(l,'raster-opacity',+e.target.value));
 async function loadAcequias(){
@@ -853,13 +853,17 @@ let MK;$('bq').onkeydown=async e=>{if(e.key!=='Enter'||!e.target.value.trim())re
    d.onclick=()=>{MK&&MK.remove();MK=new maplibregl.Marker({color:'#d94b4b'}).setLngLat([+x.lon,+x.lat]).addTo(map);map.flyTo({center:[+x.lon,+x.lat],zoom:18,pitch:65,duration:2500})};$('br').append(d)})}
  catch(err){toast('Búsqueda no disponible')}};
 const MT0='MLY|29392438853728418|07619a4fdc3e2a6b3123e22a961c9b6e';
-function mly(t){if(map.getSource('mly')||!t)return;map.addSource('mly',{type:'vector',minzoom:6,maxzoom:14,tiles:[`https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y}?access_token=${t}`]});
- map.addLayer({id:'mlyl',type:'line',source:'mly','source-layer':'sequence',minzoom:14,paint:{'line-color':'#05cb63','line-width':2}},map.getLayer('poi')?'poi':undefined);
- map.addLayer({id:'mlyp',type:'circle',source:'mly','source-layer':'image',minzoom:16.5,paint:{'circle-radius':3.5,'circle-color':'#05cb63','circle-stroke-width':1.5,'circle-stroke-color':'#fff'}},map.getLayer('poi')?'poi':undefined);
- map.on('click','mlyp',e=>new maplibregl.Popup({maxWidth:'340px'}).setLngLat(e.lngLat).setHTML(`<iframe src="https://www.mapillary.com/embed?image_key=${e.features[0].properties.id}&style=photo" width="300" height="200" style="border:0"></iframe>`).addTo(map));toast('Capa de Mapillary activada')}
+function mly(t){if(map.getSource('mly')||!t)return;
+ // Solo se cargan las fotos del término de Almàssera: teselas limitadas a su caja y filtro «dentro del término»
+ const R=BOUND,xs=R.flat().map(p=>p[0]),ys=R.flat().map(p=>p[1]),cx=xs.reduce((a,b)=>a+b)/xs.length,cy=ys.reduce((a,b)=>a+b)/ys.length,close=r=>r[0][0]===r.at(-1)[0]&&r[0][1]===r.at(-1)[1]?r:[...r,r[0]],
+  grow=p=>{const d=Math.hypot((p[0]-cx)*85000,(p[1]-cy)*111000)||1,k=1+120/d;return[cx+(p[0]-cx)*k,cy+(p[1]-cy)*k]},   // las secuencias (líneas) se admiten con 120 m de margen
+  poly={type:'MultiPolygon',coordinates:R.map(r=>[close(r)])},polyL={type:'MultiPolygon',coordinates:R.map(r=>[close(r.map(grow))])};
+ map.addSource('mly',{type:'vector',minzoom:6,maxzoom:14,bounds:[Math.min(...xs)-.0015,Math.min(...ys)-.0015,Math.max(...xs)+.0015,Math.max(...ys)+.0015],tiles:[`https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y}?access_token=${t}`]});
+ map.addLayer({id:'mlyl',type:'line',source:'mly','source-layer':'sequence',minzoom:14,filter:['within',polyL],paint:{'line-color':'#05cb63','line-width':2}},map.getLayer('poi')?'poi':undefined);
+ map.addLayer({id:'mlyp',type:'circle',source:'mly','source-layer':'image',minzoom:16.5,filter:['within',poly],paint:{'circle-radius':3.5,'circle-color':'#05cb63','circle-stroke-width':1.5,'circle-stroke-color':'#fff'}},map.getLayer('poi')?'poi':undefined);
+ map.on('click','mlyp',e=>new maplibregl.Popup({maxWidth:'340px'}).setLngLat(e.lngLat).setHTML(`<iframe src="https://www.mapillary.com/embed?image_key=${e.features[0].properties.id}&style=photo" width="300" height="200" style="border:0"></iframe>`).addTo(map))}
 {let t=MT0;try{t=localStorage.getItem('mlyT')||MT0}catch(e){}$('mt').value=t;map.once('load',()=>mly(t))}
 $('mt').onchange=e=>{const t=e.target.value.trim();try{localStorage.setItem('mlyT',t)}catch(x){}map.loaded()?mly(t):map.once('load',()=>mly(t))};
-$('mp').onchange=e=>map.getLayer('mlyp')&&map.setFilter('mlyp',e.target.checked?['==',['get','is_pano'],true]:null);
 map.boxZoom.disable();
 const cv=map.getCanvasContainer();let drag=null;
 cv.addEventListener('mousedown',e=>{if((e.shiftKey||e.altKey||e.button===2)&&!e.target.closest('.maplibregl-popup')){e.stopPropagation();e.preventDefault();drag={x:e.clientX,y:e.clientY};cv.style.cursor='grabbing'}},true);
@@ -874,10 +878,8 @@ map.addControl(new RotCtl(),'bottom-right');
 function utm(lon,lat){const a=6378137,f=1/298.257222101,k0=.9996,e2=f*(2-f),ep=e2/(1-e2),r=Math.PI/180,p=lat*r,l=lon*r+3*r,N=a/Math.sqrt(1-e2*Math.sin(p)**2),T=Math.tan(p)**2,Cc=ep*Math.cos(p)**2,A=l*Math.cos(p),
  M=a*((1-e2/4-3*e2**2/64-5*e2**3/256)*p-(3*e2/8+3*e2**2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2**2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
  return[k0*N*(A+(1-T+Cc)*A**3/6+(5-18*T+T*T+72*Cc-58*ep)*A**5/120)+5e5,k0*(M+N*Math.tan(p)*(A*A/2+(5-T+9*Cc+4*Cc*Cc)*A**4/24+(61-58*T+T*T+600*Cc-330*ep)*A**6/720))]}
-$('edu').onchange=e=>$('ed').style.display=e.target.checked?'block':'none';
-map.on('mousemove',e=>{if(!$('edu').checked)return;const[x,y]=utm(e.lngLat.lng,e.lngLat.lat),h=map.queryTerrainElevation?.(e.lngLat);
- $('cx').innerHTML=`X ${x.toFixed(0)} m · Y ${y.toFixed(0)} m (UTM 30N)<br>${e.lngLat.lat.toFixed(5)}° N, ${e.lngLat.lng.toFixed(5)}° E${h!=null?`<br>Altitud ≈ ${h.toFixed(1)} m`:''}`});
-$('mudo').onchange=e=>map.getStyle().layers.filter(l=>l.type==='symbol'&&!['fl','poi','media','dgt','trenes'].includes(l.id)).forEach(l=>map.setLayoutProperty(l.id,'visibility',e.target.checked?'none':'visible'));
+map.on('mousemove',e=>{const[x,y]=utm(e.lngLat.lng,e.lngLat.lat),h=map.queryTerrainElevation?.(e.lngLat),c=$('cxp');c.style.display='block';
+ c.textContent=`${e.lngLat.lat.toFixed(5)}° N, ${e.lngLat.lng.toFixed(5)}° E · UTM 30N X ${x.toFixed(0)} Y ${y.toFixed(0)}${h!=null?` · ${h.toFixed(0)} m`:''}`});
 let M=[],meas=false;
 map.on('load',()=>{map.addSource('med',{type:'geojson',data:EMPTY});map.addLayer({id:'medl',type:'line',source:'med',paint:{'line-color':'#c0392b','line-width':3}});map.addLayer({id:'medp',type:'circle',source:'med',filter:['==','$type','Point'],paint:{'circle-radius':5,'circle-color':'#c0392b','circle-stroke-width':2,'circle-stroke-color':'#fff'}})});
 function drawM(){const rad=Math.PI/180;let d=0;for(let i=1;i<M.length;i++){const[a,b]=M[i-1],[c,e]=M[i],h=Math.sin((e-b)*rad/2)**2+Math.cos(b*rad)*Math.cos(e*rad)*Math.sin((c-a)*rad/2)**2;d+=12742e3*Math.asin(Math.sqrt(h))}

@@ -79,6 +79,16 @@ Las densidades se ajustan en `frame()`: `tp` (personas) y `tc` (coches de fondo)
 - **Edificios.** Paleta cálida de ocres, arenas y barro (`WARM`, `UC`, `ROOFF`, `RT` en `decodeLV()`), con variación por edificio; cubiertas planas en tonos tierra y luz solar ligeramente cálida.
 - **Agua.** Las acequias se dibujan como cauce de tierra fino; solo las de superficie llevan un hilo de agua tenue (los tramos entubados casi no se ven). El Barranc del Carraixet se dibuja con un lecho de grava de ~35 m y un hilo de agua en el centro, tomando su trazado de las teselas del mapa base (`carrUpdate()`).
 
+## Interfaz (v3)
+
+Pensada para divulgar, no para trabajo técnico: casi todo está activo por defecto y el panel solo ofrece lo que tiene sentido elegir.
+
+- **Izquierda · Explora:** *Simulación* (día de la semana y tiempo meteorológico), *Ortofotos y mapas* (actual PNOA y las del ICV: 2023, 2019, 1956-57 y 1945-46; transparencia; portales; parcelas catastrales) y *Herramientas* (captura, GeoJSON, JSON-LD, medir). Las coordenadas del cursor aparecen siempre abajo a la izquierda.
+- **Derecha:** *Puntos de interés* (con buscador) y *Fotos Vía Verde* (Mapillary, solo las del término de Almàssera).
+- **Activas por defecto y sin casilla** (siguen en el HTML dentro de `#defs`, oculto): edificios 3D, sombras, lugares destacados en 3D, vida del pueblo, huerta, término, atenuar entorno, edificios vecinos, relieve, etiquetas, acequias, naturaleza y juegos, vuelos, trenes, incidencias DGT, metro y fotos/vídeos de Wikipedia. Para ofrecer de nuevo alguna casilla, muévela de `#defs` al panel.
+- **La huerta** se oculta sola mientras hay una ortofoto elegida, para que la transparencia funcione.
+- **Configuración fija en el código:** token de Mapillary (`MT0`), intermediario de Cloudflare (`PROXY_FIJO`) y alturas LiDAR (constante `LIDV` incrustada). Sustituye `MT0` y `PROXY_FIJO` por los tuyos al replicar.
+
 ## Replicar el atlas en otro municipio
 
 1. **Centro y nombre**: cambia `C` (centro), el nombre en el título/HTML y el regex `"Alm[aà]ssera"` de las consultas Overpass.
