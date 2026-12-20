@@ -54,7 +54,7 @@ python3 -m http.server 8000   # y abre http://localhost:8000
 | **Hora punta de coches** | L–V, hasta 28 coches: 8–9 h (salida, hacia fuera) y 18–19 h (regreso, hacia dentro) por Avinguda del Mar, Camí de les Cases de Bàrcena (así figura en OSM) y Carrer del Cardenal Benlloch |
 
 Solo se tratan como centros escolares los dos colegios y las dos guarderías; cualquier otro `school`/`kindergarten` de OSM aparece en el mapa pero no genera tráfico escolar.
-Rondalles 2 no figura en OSM: se añade a mano en `EXTRA_POI` (39.5124834, -0.3557554). Los horarios están en la función `schoolWin()`.
+Rondalles 2 no figura en OSM: se añade a mano en `CFG.poiExtra` (39.5124834, -0.3557554). Los horarios están en `CFG.colegios` y `CFG.guarderias`.
 Las densidades se ajustan en `frame()`: `tp` (personas) y `tc` (coches de fondo), `commute()` (hora punta), `mt` (mercado) y `cap` en `buildAtt()` (colegios, metro).
 
 ## Contexto urbano: edificios de los municipios vecinos
