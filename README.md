@@ -89,16 +89,34 @@ Pensada para divulgar, no para trabajo técnico: casi todo está activo por defe
 - **La huerta** se oculta sola mientras hay una ortofoto elegida, para que la transparencia funcione.
 - **Configuración fija en el código:** token de Mapillary (`MT0`), intermediario de Cloudflare (`PROXY_FIJO`) y alturas LiDAR (constante `LIDV` incrustada). Sustituye `MT0` y `PROXY_FIJO` por los tuyos al replicar.
 
+## Configuración del municipio (`CFG`)
+
+Todo lo que depende del pueblo está en un único bloque, `const CFG={…}`, al principio del script de `index.html`: nombre y centro, texto de «Descubre», calendario escolar, colegios y guarderías (expresión del nombre en OSM, horarios, peso), puntos que faltan en OSM, mercado (días, horas y calles), calles de acceso, carretera principal, horas punta, token de Mapillary y Worker de Cloudflare. Los horarios, el panel «Descubre», el título y los nombres de las consultas a Overpass salen de ahí.
+
+## Línea de tiempo, comparador y modo incrustado
+
+- **Línea de tiempo del día:** sobre el control de hora aparecen franjas de lo que ocurre ese día (entradas y salidas de colegios y guarderías, mercado, horas punta). Cambian con el día elegido y se pulsan para saltar a esa hora.
+- **Ayer y hoy:** el botón «⏳ Ayer y hoy» abre una cortina deslizante entre una ortofoto del ICV (1945, 1956, 2019 o 2023) y el mapa actual.
+- **Modo incrustado** (para `<iframe>`): `?embed` oculta los paneles, `?embed=solo` oculta también la barra inferior. `?dia=0..6` (0 = domingo) y `?hora=10.5` o `?hora=10:30` fijan el día y la hora; la cámara va en el `#` de la dirección.
+  ```html
+  <iframe src="https://TU_USUARIO.github.io/almassera-3d/?embed&dia=3&hora=10:30#16/39.5128/-0.3547/20/60" width="100%" height="520" style="border:0" allowfullscreen></iframe>
+  ```
+
+## Barranco (Carraixet)
+
+`index.html` lleva el trazado del Barranc de Carraixet en `/*CARR:BEGIN*/…/*CARR:END*/`; se dibuja con un lecho verde (cañas y matorral, ~35 m) y un hilo de agua en el centro, porque es un cauce intermitente. Para otro municipio, exporta su cauce principal (`waterway=river`) de Overpass y ejecuta `python3 tools/embed_river.py export_rio.json index.html`.
+
 ## Replicar el atlas en otro municipio
 
-1. **Centro y nombre**: cambia `C` (centro), el nombre en el título/HTML y el regex `"Alm[aà]ssera"` de las consultas Overpass.
+1. **Centro, nombre y horarios**: edita el bloque `CFG` (ver arriba).
 2. **Límite municipal** (`BOUND`): anillos `[lon,lat]` del término, p. ej. desde Catastro INSPIRE (cadastral zoning) o desde la relación administrativa de OSM. Todo lo demás se filtra con él.
 3. **OSM**: sección anterior.
 4. **Edificios** (`LIDV`): volúmenes del Catastro con altura medida en el LiDAR (ICV/PNOA, 1 m). Sin `LIDV`, la página usa los edificios de OSM con alturas estimadas y permite cargar un MDSnE (`mdsne_almassera.tif`) en ⚙️ Avanzado.
 5. **Parcelas** (`PARC`) y **árboles** (`TREES`): también de Catastro y LiDAR; son opcionales.
 6. **Metro** (`METRO_DATA`, `METRO_SIM`): salen del GTFS oficial de FGV (parada, calendario y trazado). Adáptalo a tu red o desactiva la capa.
 7. **Servicios en vivo**: DGT y Renfe pasan por un Worker de Cloudflare (`PROXY_FIJO`). Crea el tuyo y sustituye la URL; sin proxy esas capas pueden fallar por CORS.
-8. **Colegios**: edita `RE_COLE`, `RE_GUARD`, `EXTRA_POI` y `schoolWin()`.
+8. **Colegios, mercado y accesos**: están en `CFG` (`colegios`, `guarderias`, `poiExtra`, `mercado`, `accesos`).
+9. **Scripts**: `tools/embed_osm.py` (calles, lugares y acequias), `tools/embed_context.py` (edificios vecinos) y `tools/embed_river.py` (cauce).
 
 > Los scripts que generaron `LIDV`, `PARC`, `TREES` y `METRO_*` no están en este repositorio; solo está `tools/embed_osm.py`.
 
