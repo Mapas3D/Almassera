@@ -73,6 +73,7 @@ def main(exp, html_path):
     hs = sorted(o[0] / 10 for o in out)
     print(f'Incrustado: {len(out)} edificios de municipios vecinos ({len(blob)/1024:.0f} KB). Descartados: {drop}')
     print(f'  alturas: mín {hs[0]:.1f} m · mediana {hs[len(hs)//2]:.1f} m · máx {hs[-1]:.1f} m')
+    return {'edificios': len(out)}
 
 
 if __name__ == '__main__':

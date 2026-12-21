@@ -1,0 +1,29 @@
+{
+ "nombre": "Mi Pueblo",
+ "slug": "mi_pueblo",
+ "osm": {
+  "nombre": "Mi Pueblo",
+  "admin_level": 8,
+  "relacion": null
+ },
+ "subtitulo": "Atlas 3D de mi comarca · datos abiertos",
+ "acerca": "<small>Texto de presentación del municipio. Puedes incluir <a href=\"https://ejemplo.es\" target=\"_blank\">enlaces</a>.</small>",
+ "rio": {
+  "nombre": ""
+ },
+ "radio_contexto_m": 600,
+ "colegios": "auto",
+ "guarderias": "auto",
+ "accesos": "auto",
+ "carretera_principal": "auto",
+ "mercado": {
+  "dias": [],
+  "horas": [
+   8,
+   14
+  ],
+  "calles": ""
+ },
+ "mapillary_token": "",
+ "proxy": ""
+}

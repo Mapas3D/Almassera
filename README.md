@@ -20,6 +20,8 @@ python3 -m http.server 8000   # y abre http://localhost:8000
 
 ## Datos de OpenStreetMap incrustados (sin Overpass)
 
+> Para un municipio nuevo no hace falta seguir estos pasos a mano: `tools/crear_municipio.py` hace todo (ver «Crear el atlas de otro municipio»). Aquí se explica cómo funcionan por dentro.
+
 `index.html` lleva un bloque `/*OSM:BEGIN*/const OSM=…;/*OSM:END*/`. Si vale `null`, la página consulta Overpass al abrirse; si contiene datos, no hace ninguna petición a Overpass (lugares, paradas, calles y acequias salen del propio archivo). El límite municipal va aparte, en la constante `BOUND` (Catastro).
 
 1. Ejecuta esta consulta en <https://overpass-turbo.eu> y exporta **Datos en bruto → JSON** como `export.json`:
@@ -106,19 +108,59 @@ Todo lo que depende del pueblo está en un único bloque, `const CFG={…}`, al 
 
 `index.html` lleva el trazado del Barranc de Carraixet en `/*CARR:BEGIN*/…/*CARR:END*/`; se dibuja con un lecho verde (cañas y matorral, ~35 m) y un hilo de agua en el centro, porque es un cauce intermitente. Para otro municipio, exporta su cauce principal (`waterway=river`) de Overpass y ejecuta `python3 tools/embed_river.py export_rio.json index.html`.
 
-## Replicar el atlas en otro municipio
+## Crear el atlas de otro municipio
 
-1. **Centro, nombre y horarios**: edita el bloque `CFG` (ver arriba).
-2. **Límite municipal** (`BOUND`): anillos `[lon,lat]` del término, p. ej. desde Catastro INSPIRE (cadastral zoning) o desde la relación administrativa de OSM. Todo lo demás se filtra con él.
-3. **OSM**: sección anterior.
-4. **Edificios** (`LIDV`): volúmenes del Catastro con altura medida en el LiDAR (ICV/PNOA, 1 m). Sin `LIDV`, la página usa los edificios de OSM con alturas estimadas y permite cargar un MDSnE (`mdsne_almassera.tif`) en ⚙️ Avanzado.
-5. **Parcelas** (`PARC`) y **árboles** (`TREES`): también de Catastro y LiDAR; son opcionales.
-6. **Metro** (`METRO_DATA`, `METRO_SIM`): salen del GTFS oficial de FGV (parada, calendario y trazado). Adáptalo a tu red o desactiva la capa.
-7. **Servicios en vivo**: DGT y Renfe pasan por un Worker de Cloudflare (`PROXY_FIJO`). Crea el tuyo y sustituye la URL; sin proxy esas capas pueden fallar por CORS.
-8. **Colegios, mercado y accesos**: están en `CFG` (`colegios`, `guarderias`, `poiExtra`, `mercado`, `accesos`).
-9. **Scripts**: `tools/embed_osm.py` (calles, lugares y acequias), `tools/embed_context.py` (edificios vecinos) y `tools/embed_river.py` (cauce).
+Un solo comando descarga los datos abiertos de OpenStreetMap, los incrusta en una copia de `index.html` y genera el fichero listo para publicar.
 
-> Los scripts que generaron `LIDV`, `PARC`, `TREES` y `METRO_*` no están en este repositorio; solo está `tools/embed_osm.py`.
+```bash
+cp municipios/ejemplo.json municipios/mi_pueblo.json      # 1. copia la configuración y edítala (nombre, slug, relación de OSM…)
+python3 tools/crear_municipio.py municipios/mi_pueblo.json # 2. descarga, incrusta y genera salida/mi_pueblo/index.html
+python3 -m http.server 8000                                # 3. abre http://localhost:8000/salida/mi_pueblo/ (no con file://)
+```
+
+Solo hace falta Python 3 y conexión a Internet. Los datos descargados se guardan en `datos/<slug>/` (no se repite la descarga salvo con `--refrescar`) y `salida/<slug>/informe.md` resume lo que se ha encontrado y lo que conviene completar. Si el servidor público de Overpass va lento, usa otro: `--endpoint https://overpass.kumi.systems/api/interpreter`.
+
+**Qué se obtiene automáticamente** (todo de OpenStreetMap): límite municipal, calles con sentidos únicos, lugares y paradas, acequias, edificios del término con sus alturas (plantas o estimadas por tipo), edificios de los municipios vecinos como contexto, el cauce principal (si indicas su nombre), árboles, pistas deportivas y piscinas. También detecta colegios y guarderías (con horario estimado) y las calles que cruzan el límite, que usa como accesos para el tráfico de hora punta.
+
+**Qué conviene completar a mano** (en el JSON de configuración, y repetir el comando sin volver a descargar):
+
+| Clave | Para qué sirve | Por defecto |
+|---|---|---|
+| `nombre`, `slug` | Nombre del municipio y nombre corto para carpetas y archivos | obligatorios |
+| `osm.relacion` o `osm.nombre` | Relación administrativa de OSM (mejor el número; está en la ficha de la relación en openstreetmap.org) o expresión del nombre | busca por el nombre |
+| `centro`, `subtitulo`, `acerca` | Centro del mapa `[lon, lat]`, subtítulo y texto de «Descubre» (HTML) | centro del término, texto genérico |
+| `rio.nombre` | Barranco o río principal (se dibuja con lecho y un hilo de agua) | ninguno |
+| `radio_contexto_m` | Anchura de la franja de edificios vecinos | 600 |
+| `colegios`, `guarderias` | Lista con `re` (expresión del nombre en OSM), horas de entrada y salida, `viernes`, `intensiva`, `peso`, `horario`; o `"auto"` | auto, con horario estimado |
+| `calendario` | `intensiva` (meses de jornada intensiva) y `sin_clase` (0 = enero) | `[5, 8]` y `[6, 7]` |
+| `poi_extra` | Lugares que faltan en OSM: `name`, `kind`, `lat`, `lon`, `ds` | ninguno |
+| `mercado` | `dias` (0 = domingo), `horas` y `calles` (expresión) | sin mercado |
+| `accesos`, `carretera_principal` | Calles de entrada al núcleo (expresión) y carretera principal | auto |
+| `hora_punta` | `salida`, `regreso`, `ancho` y `coches` máximos | 8:30, 18:30, 24 coches |
+| `destacados`, `textosLocales`, `enlacesLocales` | Lugares con modelo 3D, descripciones y enlaces en las fichas | vacío |
+| `ortofotos`, `comparador` | Ortofotos del selector y del «ayer y hoy» `[valor, texto, grupo]`. Los valores `icv:…` son solo de la Comunitat Valenciana | solo PNOA, sin comparador |
+| `mapillary_token`, `proxy`, `contador` | Token de Mapillary (fotos de calle), Worker de Cloudflare (DGT, trenes, vuelos) y contador de visitas | vacíos |
+| `conservar` | Datos que se mantienen de este repositorio (`LIDV`, `PARC`, `TREES`, `METRO_SIM`, `METRO_DATA`); solo para Almàssera | ninguno |
+
+`municipios/almassera.json` es un ejemplo completo con todas las claves. Las expresiones se escriben como texto, sin barras (`"carraixet|palma"`).
+
+**Datos opcionales que mejoran el resultado y todavía no están automatizados:** las alturas medidas con LiDAR (se usa un modelo de superficie en un `.tif` cuyo nombre se indica en `mdsne`), el Catastro (parcelas), los árboles del LiDAR y el metro o tren (GTFS convertido a `METRO_DATA` y `METRO_SIM`). Sin ellos el atlas funciona igual, con alturas de OSM y sin metro.
+
+**Límites:** el servidor público de Overpass puede rechazar la descarga de edificios en municipios grandes (más de unas decenas de miles); en ese caso usa un servidor propio o limita el término. Las fotos de calle (Mapillary) necesitan tu propio token gratuito.
+
+**Publicar la réplica:** copia `salida/<slug>/index.html` a un repositorio nuevo, con el flujo `.github/workflows/pages.yml` de este, y sigue los pasos de «Publicar (GitHub Pages)».
+
+**Probar que todo funciona sin conexión:** `python3 tests/test_pipeline.py` crea un atlas completo desde un Overpass simulado y comprueba cada bloque.
+
+### Cómo está organizado
+
+| Archivo | Función |
+|---|---|
+| `tools/crear_municipio.py` | Orquesta todo el proceso |
+| `tools/descargar.py` | Consultas a Overpass |
+| `tools/embed_limite.py`, `embed_osm.py`, `embed_nat.py`, `embed_context.py`, `embed_river.py` | Incrustan cada bloque en `index.html` (también se pueden usar sueltos) |
+| `municipios/*.json` | Configuración de cada municipio |
+| `datos/`, `salida/` | Descargas y resultados (no se suben a Git) |
 
 ## Archivos opcionales que la página intenta cargar
 `img/metrovalencia.png` (icono de la estación), `mdsne_almassera.tif` y `alturas_lidar.json` (alturas LiDAR). Si faltan, la página funciona igualmente con alternativas.

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Incrusta en index.html los datos OSM de un export.json de Overpass, filtrados al término municipal.
+"""Incrusta en index.html los datos OSM de uno o varios export.json de Overpass, filtrados al término municipal.
 
-Uso:  python3 tools/embed_osm.py export.json index.html
+Uso:  python3 tools/embed_osm.py export.json [otro.json ...] index.html [--accesos REGEX]
 
-- export.json: salida JSON de Overpass (lugares, paradas, calles y acequias; puede ir todo junto).
-- El límite municipal se lee de la constante BOUND que ya lleva index.html (derivada del Catastro).
+- Entradas: salida JSON de Overpass (`out geom tags`): lugares, paradas, calles, acequias y, opcionalmente, edificios.
+  Se pueden pasar varios ficheros (se unen y se quitan duplicados).
+- El límite municipal se lee de la constante BOUND de index.html.
+- --accesos: expresión (sin barras) con los nombres de las calles de entrada al pueblo; si no se indica, se lee de CFG.accesos.
+  Esas calles se conservan hasta 1 km fuera del límite, para que los coches puedan entrar por ellas.
 - Reescribe el bloque  /*OSM:BEGIN*/ ... /*OSM:END*/  de index.html. Se puede repetir las veces que haga falta.
 """
-import json, re, sys
+import json, math, re, sys
 
-POI_CATS = ('historic', 'tourism', 'amenity', 'shop', 'leisure')
 POI_KEEP = ['name', 'historic', 'tourism', 'amenity', 'shop', 'leisure', 'highway', 'railway', 'website',
             'contact:website', 'phone', 'contact:phone', 'opening_hours', 'description:es', 'description:ca',
             'image', 'wikimedia_commons']
@@ -17,17 +19,8 @@ HW_RE = re.compile(r'^(residential|service|unclassified|tertiary|secondary|prima
 HW_KEEP = ['highway', 'name', 'maxspeed', 'access', 'service', 'oneway', 'junction']
 WW_RE = re.compile(r'^(canal|ditch|drain|stream)$')
 WW_KEEP = ['waterway', 'name']
-
-CHECKS = {  # lo que la simulación espera encontrar
-    'colegios': (re.compile(r'carraixet|palma|yocris', re.I), ('school',)),
-    'guarderías': (re.compile(r'pati[\s-]*pati|rondalles', re.I), ('kindergarten',)),
-}
-ACCESOS = {
-    'Carretera de Barcelona': re.compile(r'carretera (de )?(val[eè]ncia a )?barcelona', re.I),
-    'Avinguda del Mar': re.compile(r'av(inguda|enida|\.)? ?(del |de la )?mar\b', re.I),
-    'Camí de les Cases de Bàrcena': re.compile(r'cases de b[aà]r?cena', re.I),
-    'Carrer del Cardenal Benlloch': re.compile(r'cardenal benlloch', re.I),
-}
+BLD_KEEP = ['building', 'building:levels', 'height', 'min_height', 'building:colour', 'roof:shape', 'name']
+ACC_BUFFER_M = 1000   # los accesos al núcleo se conservan hasta 1 km fuera del término
 
 
 def pip(pt, rings):
@@ -45,12 +38,9 @@ def pip(pt, rings):
     return False
 
 
-ACC_BUFFER_M = 1000   # los accesos al núcleo se conservan hasta 1 km fuera del término, para que los coches entren por ellos
-
-
 def dist_boundary_m(pt, rings):
-    import math
-    kx, ky = 111320 * math.cos(math.radians(39.5)), 110570
+    lat0 = rings[0][0][1]
+    kx, ky = 111320 * math.cos(math.radians(lat0)), 110570
     best = 1e18
     for r in rings:
         for i in range(len(r) - 1):
@@ -64,10 +54,15 @@ def dist_boundary_m(pt, rings):
 
 
 def load_bound(html):
-    m = re.search(r'const BOUND=(\[.*?\]);\n', html, re.S)
+    m = re.search(r'const BOUND=(\[.*?\]);', html, re.S)
     if not m:
-        sys.exit('No encuentro la constante BOUND en index.html')
+        sys.exit('No encuentro la constante BOUND en index.html (¿has ejecutado antes embed_limite.py?)')
     return json.loads(m.group(1))
+
+
+def accesos_de_html(html):
+    m = re.search(r'accesos:/(.*?)/i\s*,', html)
+    return m.group(1) if m else None
 
 
 def trim(tags, keep):
@@ -84,11 +79,15 @@ def enc(pts):
     return out
 
 
-def main(exp, html_path):
+def embed(exports, html_path, accesos=None, verbose=True):
     html = open(html_path, encoding='utf-8').read()
     rings = load_bound(html)
-    data = json.load(open(exp, encoding='utf-8'))
-    els = data['elements'] if isinstance(data, dict) else data
+    acc_src = accesos if accesos is not None else accesos_de_html(html)
+    acc_re = re.compile(acc_src, re.I) if acc_src else None
+    els = []
+    for f in exports:
+        d = json.load(open(f, encoding='utf-8'))
+        els += d['elements'] if isinstance(d, dict) else d
     nodes = {e['id']: (e['lon'], e['lat']) for e in els if e.get('type') == 'node' and 'lon' in e}
 
     def geom(e):
@@ -113,14 +112,23 @@ def main(exp, html_path):
             return ((b['minlon'] + b['maxlon']) / 2, (b['minlat'] + b['maxlat']) / 2)
         return None
 
-    poi, hw, ww, seen = [], [], [], set()
-    drop = {'poi_fuera': 0, 'poi_sin_posicion': 0, 'vias_fuera': 0}
+    poi, hw, ww, bld, seen = [], [], [], [], set()
+    drop = {'poi_fuera': 0, 'poi_sin_posicion': 0, 'vias_fuera': 0, 'edificios_fuera': 0}
     for e in els:
         t = e.get('tags') or {}
         key = (e.get('type'), e.get('id'))
         if not t or key in seen:
             continue
         seen.add(key)
+        # edificios del término (opcional): se usan cuando no hay datos del Catastro/LiDAR
+        if e.get('type') == 'way' and 'building' in t:
+            g = geom(e)
+            if g and len(g) >= 4 and g[0] == g[-1]:
+                c = (sum(p[0] for p in g[:-1]) / (len(g) - 1), sum(p[1] for p in g[:-1]) / (len(g) - 1))
+                if pip(c, rings):
+                    bld.append([e['id'], trim(t, BLD_KEEP), enc(g)])
+                else:
+                    drop['edificios_fuera'] += 1
         # lugares y paradas
         cat = next((k for k in ('historic', 'tourism', 'amenity', 'shop', 'leisure') if k in t), None)
         es_poi = (cat and t.get('name')) or t.get('highway') == 'bus_stop' or t.get('railway') in ('tram_stop', 'station')
@@ -145,35 +153,39 @@ def main(exp, html_path):
             continue
         dentro = sum(pip(p, rings) for p in g) / len(g)
         if dentro < .5:
-            acceso = ish and any(rx.search(t.get('name', '')) for rx in ACCESOS.values())
+            acceso = ish and acc_re and acc_re.search(t.get('name', ''))
             if not (acceso and min(dist_boundary_m(p, rings) for p in g) <= ACC_BUFFER_M):
                 drop['vias_fuera'] += 1
                 continue
         (ww if isw else hw).append([trim(t, WW_KEEP if isw else HW_KEEP), enc(g)])
 
-    blob = json.dumps({'v': 1, 'poi': poi, 'hw': hw, 'ww': ww}, ensure_ascii=False, separators=(',', ':'))
+    data = {'v': 1, 'poi': poi, 'hw': hw, 'ww': ww}
+    if bld:
+        data['bld'] = bld
+    blob = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     new, n = re.subn(r'/\*OSM:BEGIN\*/.*?/\*OSM:END\*/', lambda m: '/*OSM:BEGIN*/const OSM=' + blob + ';/*OSM:END*/', html, count=1, flags=re.S)
     if n != 1:
         sys.exit('No encuentro los marcadores /*OSM:BEGIN*/ ... /*OSM:END*/ en index.html')
     open(html_path, 'w', encoding='utf-8').write(new)
 
-    print(f'Incrustado: {len(poi)} lugares/paradas · {len(hw)} calles y caminos · {len(ww)} acequias/canales ({len(blob)/1024:.0f} KB)')
-    print('Descartados:', drop)
-    names = [(p[2].get('name', ''), p[2].get('amenity', '')) for p in poi]
-    for etq, (rx, kinds) in CHECKS.items():
-        hits = [n_ for n_, k in names if k in kinds and rx.search(n_)]
-        print(f'  {etq}: {hits or "NO ENCONTRADO"}')
-    otros = [n_ for n_, k in names if k in ('school', 'kindergarten') and not any(rx.search(n_) for rx, _ in CHECKS.values())]
-    if otros:
-        print('  AVISO, otros colegios/guarderías en OSM que la simulación ignora:', otros)
-    for etq, rx in ACCESOS.items():
-        v = {w[0].get('name'): w[0].get('highway') for w in hw if rx.search(w[0].get('name', ''))}
-        print(f'  acceso {etq}: {len([w for w in hw if rx.search(w[0].get("name",""))])} tramos {v or "NO ENCONTRADO: revisa el nombre en OSM y el regex ACC de index.html"}')
-    print('  mercado (calles):', sorted({w[0].get('name') for w in hw if re.search(r'carraixet|abriat|vicent ferrer|^carrer (de )?val[eè]ncia$', w[0].get('name', ''), re.I)}))
-    print('  metro:', [n_ for n_, _ in names if re.search(r'alm[aà]ssera', n_, re.I)])
+    centros = [(p[2].get('name', ''), p[2].get('amenity', ''), p[0] / 1e6, p[1] / 1e6) for p in poi if p[2].get('amenity') in ('school', 'kindergarten')]
+    acc_names = sorted({w[0].get('name') for w in hw if acc_re and acc_re.search(w[0].get('name', ''))})
+    res = {'poi': len(poi), 'calles': len(hw), 'acequias': len(ww), 'edificios': len(bld), 'kb': len(blob) // 1024,
+           'descartados': drop, 'centros': centros, 'accesos': acc_names}
+    if verbose:
+        print(f'Incrustado OSM: {len(poi)} lugares/paradas · {len(hw)} calles y caminos · {len(ww)} acequias/canales'
+              + (f' · {len(bld)} edificios' if bld else '') + f' ({len(blob)/1024:.0f} KB)')
+        print('  descartados:', drop)
+        print('  colegios y guarderías en OSM:', [f'{n} ({k})' for n, k, _, _ in centros] or 'ninguno')
+        print('  calles de acceso encontradas:', acc_names or 'ninguna (revisa CFG.accesos o los nombres en OSM)')
+    return res
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
+    a = sys.argv[1:]
+    acc = None
+    if '--accesos' in a:
+        i = a.index('--accesos'); acc = a[i + 1]; del a[i:i + 2]
+    if len(a) < 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    embed(a[:-1], a[-1], acc)

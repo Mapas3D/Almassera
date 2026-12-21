@@ -2,3 +2,5 @@ export.json
 *.tif
 .DS_Store
 __pycache__/
+datos/
+salida/

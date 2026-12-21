@@ -58,6 +58,7 @@ def main(exp, html_path):
         sys.exit('No encuentro los marcadores /*CARR:BEGIN*/ ... /*CARR:END*/ en index.html')
     open(html_path, 'w', encoding='utf-8').write(new)
     print(f'Incrustado: {len(vias)} vías → {len(cad)} cadena(s) {sorted(nombres)} ({len(blob)} bytes)')
+    return {'vias': len(vias)}
 
 
 if __name__ == '__main__':

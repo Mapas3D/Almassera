@@ -1,0 +1,270 @@
+{
+ "nombre": "Almàssera",
+ "slug": "almassera",
+ "osm": {
+  "nombre": "Alm[aà]ssera",
+  "admin_level": 8,
+  "relacion": null
+ },
+ "centro": [
+  -0.3503,
+  39.5206
+ ],
+ "subtitulo": "Atlas 3D de l'Horta Nord · datos abiertos",
+ "acerca": "<small>Pueblo de l'Horta Nord, en la margen izquierda del Barranc del Carraixet y rodeado de huerta (con cultivo de chufa) y una red histórica de acequias. Destacan el Museu de l'Horta, la Casa Llopis y la iglesia, que guarda la arqueta del Miracle dels Peixets.</small><br><br><small><b>Cómo llegar:</b> 🚇 Metrovalencia, línea 3 (Rafelbunyol–Aeroport), estación Almàssera. 🚌 Autobuses 16, 70, 110, 111 y 119N (según Moovit; confirma líneas y horarios con el operador). 🚆 Cercanías C6 en Alboraia–Peris Aragó.</small><br><a href=\"https://www.comunitatvalenciana.com/es/valencia/almassera\" target=\"_blank\">Turisme CV</a> · <a href=\"https://turisme.dival.es/en/?p=69124\" target=\"_blank\">Turisme Diputación</a> · <a href=\"https://www.almassera.es/es/portada\" target=\"_blank\">Ayuntamiento</a>",
+ "radio_contexto_m": 600,
+ "rio": {
+  "nombre": "Carraixet"
+ },
+ "calendario": {
+  "intensiva": [
+   5,
+   8
+  ],
+  "sin_clase": [
+   6,
+   7
+  ]
+ },
+ "colegios": [
+  {
+   "re": "carraixet",
+   "peso": 2.6,
+   "entrada": [
+    8.75,
+    9.08
+   ],
+   "salida": [
+    16.25,
+    16.75
+   ],
+   "viernes": [
+    13,
+    13.5
+   ],
+   "intensiva": [
+    12.75,
+    13.25
+   ],
+   "horario": "L–J 9:00–16:30 · V 9:00–13:15 · junio y septiembre hasta las 13:00 (jornada intensiva)"
+  },
+  {
+   "re": "palma|yocris",
+   "peso": 2.6,
+   "entrada": [
+    8.75,
+    9.08
+   ],
+   "salida": [
+    16.25,
+    16.75
+   ],
+   "intensiva": [
+    12.75,
+    13.25
+   ],
+   "horario": "L–V 9:00–16:30 · junio y septiembre hasta las 13:00 (jornada intensiva)",
+   "alias": "Palma Almàssera (antes Col·legi Yocris)"
+  }
+ ],
+ "guarderias": [
+  {
+   "re": "pati[\\s-]*pati|rondalles",
+   "entrada": [
+    8,
+    9.5
+   ],
+   "salidas": [
+    [
+     12.75,
+     13.5
+    ],
+    [
+     16.5,
+     17.5
+    ]
+   ],
+   "cierra": [
+    7
+   ],
+   "horario": "Horario estimado: entrada 8:00–9:30 y salida 12:45–13:30 o 16:30–17:30 (L–V, cerrada en agosto)"
+  }
+ ],
+ "poi_extra": [
+  {
+   "name": "Rondalles 2",
+   "kind": "kindergarten",
+   "lat": 39.5124834,
+   "lon": -0.3557554,
+   "ds": "Escuela infantil (no figura en OSM; coordenadas aportadas a mano)."
+  }
+ ],
+ "mercado": {
+  "dias": [
+   3,
+   4
+  ],
+  "horas": [
+   7,
+   14
+  ],
+  "calles": "carraixet|abriat|vicent ferrer|^carrer (de )?val[eè]ncia$"
+ },
+ "accesos": "av(inguda|enida|\\.)? ?(del |de la )?mar\\b|cases de b[aà]r?cena|cardenal benlloch|carretera (de )?(val[eè]ncia a )?barcelona",
+ "carretera_principal": "carretera de (val[eè]ncia a )?barcelona|carretera barcelona",
+ "hora_punta": {
+  "salida": 8.5,
+  "regreso": 18.5,
+  "ancho": 0.55,
+  "coches": 28
+ },
+ "destacados": [
+  [
+   "creu coberta|cruz cubierta",
+   "cruz"
+  ],
+  [
+   "peixets",
+   "capilla"
+  ],
+  [
+   "museu de l.horta|museo de la huerta",
+   "baliza",
+   "#1f7a74"
+  ],
+  [
+   "casa llopis",
+   "baliza",
+   "#d08a2e"
+  ],
+  [
+   "parroquial|sacrament",
+   "baliza",
+   "#c0392b"
+  ],
+  [
+   "ajuntament|ayuntamiento",
+   "baliza",
+   "#2d6cdf"
+  ]
+ ],
+ "textosLocales": [
+  [
+   "museu de l.horta|museo de la huerta",
+   "Antiguo matadero municipal convertido en museo del patrimonio etnológico de la huerta. Aquí está también la oficina de turismo (Camí del Mar, s/n · 961 86 25 52 · lunes a viernes, 10:00–15:00).",
+   "https://turisme.dival.es/en/?p=90983"
+  ],
+  [
+   "casa llopis",
+   "Casa modernista junto a la plaza del Ayuntamiento, con la fachada decorada con azulejería de la fábrica Nolla de Meliana.",
+   "https://www.comunitatvalenciana.com/es/valencia/almassera"
+  ],
+  [
+   "peixets",
+   "Alude al Miracle dels Peixets, tradición local cuyas formas eucarísticas se guardan en la iglesia parroquial.",
+   "https://turisme.dival.es/wp-content/uploads/2022/01/L_Horta-comarca.pdf"
+  ],
+  [
+   "parroquial|sacrament",
+   "En la iglesia parroquial se conserva la arqueta con las formas eucarísticas del Miracle dels Peixets.",
+   "https://turisme.dival.es/wp-content/uploads/2022/01/L_Horta-comarca.pdf"
+  ],
+  [
+   "creu coberta|cruz cubierta",
+   "Cruz cubierta, citada entre los lugares de interés del municipio.",
+   "https://www.tuscasasrurales.com/que-ver-en-almassera-7068.htm"
+  ]
+ ],
+ "enlacesLocales": [
+  [
+   "museu de l.horta|museo de la huerta",
+   "https://www.almassera.es/es/museuhorta/visitas",
+   "Visitas y horarios"
+  ],
+  [
+   "piscina",
+   "https://www.almassera.es/es/deportes/2026/piscina-cubierta",
+   "Horarios de la piscina"
+  ],
+  [
+   "biblioteca",
+   "https://www.almassera.es/es/BMA",
+   "Biblioteca municipal"
+  ],
+  [
+   "ajuntament|ayuntamiento",
+   "https://www.almassera.es/es/portada",
+   "Web del Ayuntamiento",
+   "Plaça Major, 1 · 961 85 37 50"
+  ],
+  [
+   "ecoparque|punt verd|punto limpio",
+   "https://www.almassera.es/es/servicios/ecoparque/horarios",
+   "Horarios del ecoparque"
+  ],
+  [
+   "farm[aà]cia|farmacia",
+   "https://www.almassera.es/es/farmacias",
+   "Farmacias de guardia"
+  ],
+  [
+   "espai jove",
+   "https://www.almassera.es/es/espaijove",
+   "Espai Jove"
+  ],
+  [
+   "(almàssera|almassera).*(station|tram_stop)",
+   "https://mitren.app/valencia/metro/stations",
+   "Próximos metros en tiempo real (Dónde Está Mi Tren)"
+  ]
+ ],
+ "ortofotos": [
+  [
+   "pnoa",
+   "Actual · PNOA (IGN)"
+  ],
+  [
+   "icv:0202_2023CVAL0025",
+   "2023 (ICV)",
+   "ICV (Comunitat Valenciana)"
+  ],
+  [
+   "icv:0202_2019CVAL0025",
+   "2019 (ICV)",
+   "ICV (Comunitat Valenciana)"
+  ],
+  [
+   "icv:0202_1956AMSB0050",
+   "Vuelo americano 1956-57 (ICV)",
+   "ICV (Comunitat Valenciana)"
+  ],
+  [
+   "icv:0202_1945AMSA0050",
+   "Vuelo americano 1945-46 (ICV)",
+   "ICV (Comunitat Valenciana)"
+  ]
+ ],
+ "comparador": [
+  [
+   "icv:0202_1956AMSB0050",
+   "Vuelo americano 1956-57"
+  ],
+  [
+   "icv:0202_1945AMSA0050",
+   "Vuelo americano 1945-46"
+  ],
+  [
+   "icv:0202_2019CVAL0025",
+   "2019"
+  ],
+  [
+   "icv:0202_2023CVAL0025",
+   "2023"
+  ]
+ ],
+ "creditos": "© OpenStreetMap · OpenFreeMap · IGN · AWS Terrarium · Open-Meteo · OpenSky · ICV (LiDAR-PNOA 2015, CC BY 4.0) · FGV (horarios Metrovalencia) · D.G. del Catastro (CC BY 4.0)",
+ "contador": "almassera3d-gerson-beltran",
+ "mdsne": "mdsne_almassera.tif",
+ "mapillary_token": "MLY|29392438853728418|07619a4fdc3e2a6b3123e22a961c9b6e",
+ "proxy": "https://mapa3d.gerson-beltran.workers.dev/?u="
+}
