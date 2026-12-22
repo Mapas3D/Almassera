@@ -41,7 +41,7 @@ input[type=range]{accent-color:var(--teal);width:150px}
 #pl .gp .it{padding:4px 0 4px 38px;font-size:12px;cursor:pointer;border:0}#pl .gp .it:hover{color:var(--teal)}
 #cxp{position:absolute;left:12px;bottom:100px;max-width:330px;font-size:11px;background:var(--glass);border-radius:10px;padding:4px 10px;color:#555;display:none}@media(max-width:700px){#cxp{display:none!important}}
 #hrw{position:relative;display:inline-block;width:240px;padding-top:30px}#hr{width:100%}
-#tl{position:absolute;left:7px;right:7px;top:0;height:27px}#tl i{position:absolute;height:8px;border-radius:4px;opacity:.9;cursor:pointer}#tl i:hover{opacity:1;outline:2px solid #0003}
+#tl{position:absolute;left:7px;right:7px;top:8px;height:22px}#tl i{position:absolute;height:3px;border-radius:2px;opacity:.7;cursor:pointer}#tl i:hover{opacity:1;outline:2px solid #0003}
 #map2{position:absolute;inset:0;display:none;pointer-events:none;clip-path:inset(0 50% 0 0)}
 #cmpH{position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;cursor:ew-resize;z-index:4;display:none;touch-action:none}
 #cmpH i{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px #0008}
@@ -266,10 +266,12 @@ const esNoche=()=>{const d=new Date();d.setHours(Math.floor(hour),Math.round(hou
 function ventana(c,n){const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),f=n?.75:1;
  g.fillStyle='rgb('+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*f))+')';g.fillRect(0,0,32,32);
  [[4,4],[20,4],[4,20],[20,20]].forEach(([x,y],i)=>{g.fillStyle=n?((i+parseInt(c.substr(5),16))%3?'#1b2233':'#fff0b0'):'#56687a';g.fillRect(x,y,7,8)});return g.getImageData(0,0,32,32)}
-function luces(){if(!map.getLayer('bldw'))return;const n=esNoche();if(n===noche)return;noche=n;cols.forEach(c=>map.updateImage('v'+c,ventana(c,n)))}
+const ZV=[15,16,17,18,19,20],PAT=['step',['zoom'],['concat','v15_',['get','c']],...ZV.slice(1).flatMap(z=>[z,['concat','v'+z+'_',['get','c']]])];
+function luces(){if(!map.getLayer('bldw'))return;const n=esNoche();if(n===noche)return;noche=n;cols.forEach(c=>ZV.forEach(z=>map.updateImage('v'+z+'_'+c,ventana(c,n))))}
 function gemelo(F){const col=['case',['has','y'],['step',['get','y'],EDAD[0][1],...EDAD.slice(1).flatMap((e,i)=>[EDAD[i][0],e[1]])],['get','c']];
- noche=esNoche();cols=[...new Set(F.filter(f=>f.properties.w).map(f=>f.properties.c))];cols.forEach(c=>map.hasImage('v'+c)||map.addImage('v'+c,ventana(c,noche)));
- map.addLayer({id:'bldw',type:'fill-extrusion',source:'bd',filter:['has','w'],paint:{'fill-extrusion-height':['get','render_height'],'fill-extrusion-pattern':['concat','v',['get','c']]}},'sombras'in map.style._layers?'sombras':'mask');
+ noche=esNoche();cols=[...new Set(F.filter(f=>f.properties.w).map(f=>f.properties.c))];const pxm=512/(40075016*Math.cos(C[1]*Math.PI/180));
+ cols.forEach(c=>ZV.forEach(z=>map.hasImage('v'+z+'_'+c)||map.addImage('v'+z+'_'+c,ventana(c,noche),{pixelRatio:32/(6*pxm*2**z)})));
+ map.addLayer({id:'bldw',type:'fill-extrusion',source:'bd',filter:['has','w'],paint:{'fill-extrusion-height':['get','render_height'],'fill-extrusion-pattern':PAT}},'sombras'in map.style._layers?'sombras':'mask');
  map.setFilter('bld',['!',['has','w']]);
  const bt=document.createElement('button'),lg=document.createElement('div');bt.className='alt';bt.textContent='🏛 Antigüedad';
  lg.style.cssText='display:none;width:100%;font-size:11px;text-align:center';lg.innerHTML=EDAD.map(e=>`<span style="white-space:nowrap;margin:0 6px"><b style="color:${e[1]}">■</b> ${e[2]}</span>`).join('');
@@ -277,7 +279,7 @@ function gemelo(F){const col=['case',['has','y'],['step',['get','y'],EDAD[0][1],
  bt.onclick=()=>{porEdad=!porEdad;bt.classList.toggle('alt',!porEdad);lg.style.display=porEdad?'block':'none';
   map.setPaintProperty('bld','fill-extrusion-color',porEdad?col:['get','c']);
   map.setPaintProperty('bldw','fill-extrusion-color',col);
-  map.setPaintProperty('bldw','fill-extrusion-pattern',porEdad?undefined:['concat','v',['get','c']])};
+  map.setPaintProperty('bldw','fill-extrusion-pattern',porEdad?undefined:PAT)};
  map.on('click','bldw',e=>new maplibregl.Popup().setLngLat(e.lngLat).setText(e.features[0].properties.inf).addTo(map));
  $('hh').addEventListener('input',e=>map.setPaintProperty('bldw','fill-extrusion-height',['*',+e.target.value,['get','render_height']]));
  document.querySelector('input[data-l=bld]').addEventListener('change',e=>map.setLayoutProperty('bldw','visibility',e.target.checked?'visible':'none'));
