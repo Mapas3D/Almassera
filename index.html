@@ -246,7 +246,7 @@ map.on('load',()=>{
  mkPlane();map.addLayer({id:'fl',type:'symbol',source:'fl',layout:{'icon-image':'plane','icon-rotate':['get','hd'],'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-size':['interpolate',['linear'],['zoom'],8,1.9,11,1.5,14,.9],'text-field':['get','cs'],'text-font':['Noto Sans Regular'],'text-size':11,'text-offset':[0,1.4],'text-optional':true},paint:{'text-color':'#c0392b','text-halo-color':'#fff','text-halo-width':1.5}});
  try{map.setPaintProperty('water','fill-color',['match',['get','class'],'river','#8aa764','#98c0d3'])}catch(e){try{map.setPaintProperty('water','fill-color','#98c0d3')}catch(e2){}}
   map.getStyle().layers.forEach(l=>{if(/^waterway/.test(l.id)&&l.type==='line'){try{map.setPaintProperty(l.id,'line-color','#b9b08f');map.setPaintProperty(l.id,'line-opacity',.55)}catch(e){}}});
- loadCarr(first);loadCtx(first);document.querySelectorAll('[data-l]').forEach(c=>c.dataset.l!=='bld'&&c.onchange());
+ loadCarr(first);loadCtx(first);document.querySelectorAll('input[data-l]').forEach(c=>c.dataset.l!=='bld'&&c.onchange());
  sun();init();loadWeather();loadFlights();setInterval(loadFlights,60000);setInterval(loadWeather,600000);
 });
 map.on('idle',()=>{if(map.getLayer('bld'))$('sb').textContent=map.queryRenderedFeatures({layers:['bld']}).length});
@@ -492,7 +492,7 @@ map.on('click','poi',e=>new maplibregl.Popup({maxWidth:'290px'}).setLngLat(e.fea
 map.on('click','bld',e=>{if(map.queryRenderedFeatures(e.point,{layers:['poi']}).length)return;const p=e.features[0].properties;
  new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<b>Edificio</b><br><small>Altura ≈ ${Math.round(p.T||p.H||p.render_height||7)} m (${p.sr||'estimada'})${p.inf?'<br>'+p.inf:''}${p.name?'<br>'+p.name:''}</small>`).addTo(map)});
 ['poi','bld'].forEach(l=>{map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',l,()=>map.getCanvas().style.cursor='')});
-document.querySelectorAll('[data-l]').forEach(c=>c.onchange=()=>map.getLayer(c.dataset.l)&&map.setLayoutProperty(c.dataset.l,'visibility',c.checked?'visible':'none'));
+document.querySelectorAll('input[data-l]').forEach(c=>c.onchange=()=>map.getLayer(c.dataset.l)&&map.setLayoutProperty(c.dataset.l,'visibility',c.checked?'visible':'none'));
 $('ter').onchange=e=>map.setTerrain(e.target.checked?{source:'dem',exaggeration:+$('ex').value}:null);
 $('ex').oninput=e=>$('ter').checked&&map.setTerrain({source:'dem',exaggeration:+e.target.value});
 $('hh').oninput=e=>{const v=+e.target.value;map.setPaintProperty('bld','fill-extrusion-height',['*',v,['coalesce',['get','render_height'],7]]);map.setPaintProperty('bld','fill-extrusion-base',['*',v,['coalesce',['get','render_min_height'],0]])};
