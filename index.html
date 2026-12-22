@@ -81,7 +81,9 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 #side{max-height:calc(100vh - 52px)}@media(max-width:900px){#side{max-height:calc(100vh - 210px)}}
 #side::-webkit-scrollbar{width:6px}#side::-webkit-scrollbar-thumb{background:#0005;border-radius:3px}
 #side #hint{position:static;flex:none;max-width:none}#side #cxp{position:sticky;bottom:0;flex:none;max-width:none;background:#fbf6ec}
-</style><style>#nov{background:#33437a!important}</style></head><body>
+</style><style>#nov{background:#33437a!important}</style><style>#hrw{padding-top:0;vertical-align:middle;text-align:center}#tl{position:static;height:auto;margin-bottom:4px}#tl select{max-width:100%;font-size:12px}
+.maplibregl-ctrl-group button{color:#26302b!important;font-size:17px}
+.maplibregl-ctrl-attrib{display:none!important}#cr::after{content:' · © OpenMapTiles'}</style></head><body>
 <div id="map"></div><div id="map2"></div><canvas id="fx"></canvas><div id="clouds"></div><div id="fog"></div><div id="glare"></div><div id="nov"></div>
 <button id="tg">☰</button><div id="side"><div class="p" id="hud"><span id="vis" style="float:left;line-height:0"></span><div id="lg" translate="no"></div><h1>Almàssera</h1><div style="color:#777">Mapa 3D - datos abiertos</div>
 <input id="bq" placeholder="🔍 Buscar calle o dirección…" style="width:100%;margin-top:8px;padding:7px 10px;border:1px solid #0002;border-radius:10px;font:inherit"><div id="br"></div>
@@ -263,14 +265,14 @@ let hour=new Date().getHours()+new Date().getMinutes()/60;
 const EDAD=[[1901,'#6b2d5c','antes de 1901'],[1960,'#b23a48','1901–1959'],[1980,'#e07a2f','1960–1979'],[2000,'#e8c547','1980–1999'],[2010,'#5aa9a0','2000–2009'],[9999,'#3d6fb6','desde 2010']];
 let porEdad=false,cols=[],noche=null;
 const esNoche=()=>{const d=new Date();d.setHours(Math.floor(hour),Math.round(hour%1*60),0,0);return sunPos(+d,C[1],C[0]).alt<-4};
-function ventana(c,n){const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),f=n?.75:1;
- g.fillStyle='rgb('+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*f))+')';g.fillRect(0,0,32,32);
- [[4,4],[20,4],[4,20],[20,20]].forEach(([x,y],i)=>{g.fillStyle=n?((i+parseInt(c.substr(5),16))%3?'#1b2233':'#fff0b0'):'#56687a';g.fillRect(x,y,7,8)});return g.getImageData(0,0,32,32)}
+function ventana(c,n){const k=document.createElement('canvas');k.width=48;k.height=34;const g=k.getContext('2d'),f=n?.75:1;
+ g.fillStyle='rgb('+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*f))+')';g.fillRect(0,0,48,34);
+ [[8,4],[32,4],[8,21],[32,21]].forEach(([x,y],i)=>{g.fillStyle=n?((i+parseInt(c.substr(5),16))%3?'#1b2233':'#fff0b0'):'#56687a';g.fillRect(x,y,8,8)});return g.getImageData(0,0,48,34)}
 const ZV=[15,16,17,18,19,20],PAT=['step',['zoom'],['concat','v15_',['get','c']],...ZV.slice(1).flatMap(z=>[z,['concat','v'+z+'_',['get','c']]])];
 function luces(){if(!map.getLayer('bldw'))return;const n=esNoche();if(n===noche)return;noche=n;cols.forEach(c=>ZV.forEach(z=>map.updateImage('v'+z+'_'+c,ventana(c,n))))}
 function gemelo(F){const col=['case',['has','y'],['step',['get','y'],EDAD[0][1],...EDAD.slice(1).flatMap((e,i)=>[EDAD[i][0],e[1]])],['get','c']];
  noche=esNoche();cols=[...new Set(F.filter(f=>f.properties.w).map(f=>f.properties.c))];const pxm=512/(40075016*Math.cos(C[1]*Math.PI/180));
- cols.forEach(c=>ZV.forEach(z=>map.hasImage('v'+z+'_'+c)||map.addImage('v'+z+'_'+c,ventana(c,noche),{pixelRatio:32/(6*pxm*2**z)})));
+ cols.forEach(c=>ZV.forEach(z=>map.hasImage('v'+z+'_'+c)||map.addImage('v'+z+'_'+c,ventana(c,noche),{pixelRatio:48/(9*pxm*2**z)})));
  map.addLayer({id:'bldw',type:'fill-extrusion',source:'bd',filter:['has','w'],paint:{'fill-extrusion-height':['get','render_height'],'fill-extrusion-pattern':PAT}},'sombras'in map.style._layers?'sombras':'mask');
  map.setFilter('bld',['!',['has','w']]);
  const bt=document.createElement('button'),lg=document.createElement('div');bt.className='alt';bt.textContent='🏛 Antigüedad';
@@ -1002,9 +1004,10 @@ function dayEvents(dw,mo){const E=[],mk=(a,b,ic,txt,c)=>E.push({a,b,ic,txt,c});
  if(CFG.mercado.dias.includes(dw))mk(CFG.mercado.h[0],CFG.mercado.h[1],'🛒','Mercado ambulante','#1f7a74');
  if(dw>=1&&dw<=5){const hp=CFG.horaPunta;mk(hp.salida-.5,hp.salida+.5,'🚗','Salida al trabajo (hora punta)','#6b7f99');mk(hp.regreso-.5,hp.regreso+.5,'🚗','Regreso del trabajo (hora punta)','#6b7f99')}
  return E.sort((x,y)=>x.a-y.a)}
-function renderTL(){const tl=$('tl');tl.textContent='';const f=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0'),ends=[];
- dayEvents(wk(),new Date().getMonth()).forEach(e=>{let l=ends.findIndex(x=>x<=e.a);if(l<0)l=ends.push(0)-1;ends[l]=e.b;
-  const i=document.createElement('i');i.style.cssText=`left:${e.a/24*100}%;width:${Math.max(1.2,(e.b-e.a)/24*100)}%;top:${l*9}px;background:${e.c}`;i.title=`${e.ic} ${e.txt} · ${f(e.a)}–${f(e.b)}`;i.onclick=()=>setH(e.a);tl.append(i)})}
+function renderTL(){const tl=$('tl'),f=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0'),l=document.createElement('select');
+ l.add(new Option('🕒 Ir a un momento del día…',''));
+ dayEvents(wk(),new Date().getMonth()).sort((x,y)=>x.a-y.a).forEach(e=>l.add(new Option(`${f(e.a)} ${e.ic} ${e.txt}`,e.a)));
+ l.onchange=()=>{if(l.value!=='')setH(+l.value);l.value=''};tl.replaceChildren(l)}
 renderTL();
 
 // ---- Comparador «ayer y hoy»: una cortina deslizante entre una ortofoto antigua y el mapa actual (segundo mapa 2D sincronizado con la cámara)
