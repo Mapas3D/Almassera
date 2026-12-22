@@ -10,7 +10,7 @@
   -0.3503,
   39.5206
  ],
- "subtitulo": "Atlas 3D de l'Horta Nord · datos abiertos",
+ "subtitulo": "Mapa 3D - datos abiertos",
  "acerca": "<small>Pueblo de l'Horta Nord, en la margen izquierda del Barranc del Carraixet y rodeado de huerta (con cultivo de chufa) y una red histórica de acequias. Destacan el Museu de l'Horta, la Casa Llopis y la iglesia, que guarda la arqueta del Miracle dels Peixets.</small><br><br><small><b>Cómo llegar:</b> 🚇 Metrovalencia, línea 3 (Rafelbunyol–Aeroport), estación Almàssera. 🚌 Autobuses 16, 70, 110, 111 y 119N (según Moovit; confirma líneas y horarios con el operador). 🚆 Cercanías C6 en Alboraia–Peris Aragó.</small><br><a href=\"https://www.comunitatvalenciana.com/es/valencia/almassera\" target=\"_blank\">Turisme CV</a> · <a href=\"https://turisme.dival.es/en/?p=69124\" target=\"_blank\">Turisme Diputación</a> · <a href=\"https://www.almassera.es/es/portada\" target=\"_blank\">Ayuntamiento</a>",
  "radio_contexto_m": 600,
  "rio": {
@@ -263,7 +263,7 @@
   ]
  ],
  "creditos": "© OpenStreetMap · OpenFreeMap · IGN · AWS Terrarium · Open-Meteo · OpenSky · ICV (LiDAR-PNOA 2015, CC BY 4.0) · FGV (horarios Metrovalencia) · D.G. del Catastro (CC BY 4.0)",
- "contador": "almassera3d-gerson-beltran",
+ "contador": "mapas3d-almassera",
  "mdsne": "mdsne_almassera.tif",
  "mapillary_token": "MLY|29392438853728418|07619a4fdc3e2a6b3123e22a961c9b6e",
  "proxy": "https://mapa3d.gerson-beltran.workers.dev/?u="
