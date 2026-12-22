@@ -49,7 +49,7 @@ input[type=range]{accent-color:var(--teal);width:150px}
 #cmpP{top:12px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:8px;z-index:5;padding:8px 12px}
 @media(max-width:1150px){#hint{display:none}}
 body.embed #side,body.embed #pl,body.embed #hint,body.embed #cxp,body.embed #tg{display:none!important}body.solo #bar{display:none}
-#hud{position:relative}#lg{position:absolute;top:12px;right:12px;display:flex;gap:5px;z-index:2}
+#hud{position:relative}#lg{display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px}
 #lg button{padding:0;border:2px solid transparent;border-radius:5px;background:none;cursor:pointer;line-height:0;opacity:.5;min-width:0;box-shadow:none}
 #lg button.on{opacity:1;border-color:#1f7a74}#lg button:hover{opacity:1}#lg svg{width:28px;height:18px;display:block;border-radius:3px;box-shadow:0 0 0 1px #0002}
 #hint{position:absolute;left:12px;bottom:40px;max-width:270px;font-size:11px;background:var(--glass);border-radius:10px;padding:4px 10px;color:#555}
@@ -78,6 +78,9 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 #live a{color:inherit;text-decoration:none;cursor:pointer}#live a:hover{color:var(--brand)}
 #nov{position:absolute;inset:0;pointer-events:none;background:#0d1b3d;mix-blend-mode:multiply;opacity:0;transition:opacity 1s}
 .ct{margin-left:auto;padding-left:8px;color:#777;font-size:11px}#lay label:has(.ct){display:flex;align-items:center;gap:6px}
+#side{max-height:calc(100vh - 52px)}@media(max-width:900px){#side{max-height:calc(100vh - 210px)}}
+#side::-webkit-scrollbar{width:6px}#side::-webkit-scrollbar-thumb{background:#0005;border-radius:3px}
+#side #hint{position:static;flex:none;max-width:none}#side #cxp{position:sticky;bottom:0;flex:none;max-width:none;background:#fbf6ec}
 </style></head><body>
 <div id="map"></div><div id="map2"></div><canvas id="fx"></canvas><div id="clouds"></div><div id="fog"></div><div id="glare"></div><div id="nov"></div>
 <button id="tg">☰</button><div id="side"><div class="p" id="hud"><div id="lg" translate="no"></div><h1>Almàssera</h1><div style="color:#777">Mapa 3D - datos abiertos</div>
@@ -169,7 +172,7 @@ const CFG={
  carreteraPrincipal:/carretera de (val[eè]ncia a )?barcelona|carretera barcelona/i,
  horaPunta:{salida:8.5,regreso:18.5,ancho:.55,coches:28},            // salida de 8 a 9 h y regreso de 18 a 19 h (L–V)
  slug:'almassera',                                                    // se usa en los nombres de los archivos que se descargan
- contador:'mapas3d-almassera',                                       // identificador del contador de visitas (counterapi.dev); '' lo desactiva
+ contador:'mapas3d-almassera',                                       // identificador del contador de visitas (hits.sh); '' lo desactiva
  estadisticas:'',                                                    // código de GoatCounter (opcional): panel de visitas por día, país, idioma y origen
  mdsne:'mdsne_almassera.tif',                                        // modelo de superficie LiDAR opcional (si no existe, se usan las alturas de OSM)
  creditos:'© OpenStreetMap · OpenFreeMap · IGN · AWS Terrarium · Open-Meteo · OpenSky · ICV (LiDAR-PNOA 2015, CC BY 4.0) · FGV (horarios Metrovalencia) · D.G. del Catastro (CC BY 4.0)',
@@ -905,7 +908,8 @@ $('mlc').onchange=e=>['mlyl','mlyp'].forEach(id=>map.getLayer(id)&&map.setLayout
 // Estadísticas opcionales con GoatCounter (gratuito, sin cookies): se activan poniendo tu código en CFG.estadisticas
 CFG.estadisticas&&(()=>{const e=document.createElement('script');e.async=true;e.dataset.goatcounter=`https://${CFG.estadisticas}.goatcounter.com/count`;e.src='https://gc.zgo.at/count.js';document.head.append(e)})();
 // Contador de visitas (servicio externo gratuito; si no responde, no se muestra)
-CFG.contador&&(async()=>{try{const nw=!sessionStorage.getItem('vis'),r=await(await fetch(`https://api.counterapi.dev/v1/${CFG.contador}/visitas/${nw?'up':''}`)).json();sessionStorage.setItem('vis','1');const n=r.count??r.value;if(n!=null)$('vis').textContent=`👁 ${n} visitas`}catch(e){}})();
+$('side').append($('hint'),$('cxp'));
+if(CFG.contador&&location.hostname){const i=new Image();i.alt='visitas';i.style.marginTop='6px';i.onload=()=>$('vis').replaceChildren(i);i.src=`https://hits.sh/${location.hostname}/${CFG.contador}.svg?label=visitas&color=1f7a74`}
 map.on('click',async e=>{if(!$('hj')||!$('hj').checked)return;const R0=6378137,x=e.lngLat.lng*Math.PI/180*R0,y=Math.log(Math.tan(Math.PI/4+e.lngLat.lat*Math.PI/360))*R0;
  try{const t=await(await fetch(`https://terramapas.icv.gva.es/030521_2015PVAL0100_hojas?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=distribucion_descargas&query_layers=distribucion_descargas&styles=&srs=EPSG:3857&bbox=${x-20},${y-20},${x+20},${y+20}&width=101&height=101&x=50&y=50&info_format=text/plain`)).text();
   new maplibregl.Popup({maxWidth:'320px'}).setLngLat(e.lngLat).setHTML(`<b>Hoja MTN50 del LiDAR</b><pre style="white-space:pre-wrap;font-size:11px;max-height:140px;overflow:auto">${t.slice(0,600).replace(/</g,'&lt;')}</pre>`).addTo(map)}
