@@ -83,7 +83,7 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 #side #hint{position:static;flex:none;max-width:none}#side #cxp{position:sticky;bottom:0;flex:none;max-width:none;background:#fbf6ec}
 </style></head><body>
 <div id="map"></div><div id="map2"></div><canvas id="fx"></canvas><div id="clouds"></div><div id="fog"></div><div id="glare"></div><div id="nov"></div>
-<button id="tg">☰</button><div id="side"><div class="p" id="hud"><div id="lg" translate="no"></div><h1>Almàssera</h1><div style="color:#777">Mapa 3D - datos abiertos</div>
+<button id="tg">☰</button><div id="side"><div class="p" id="hud"><span id="vis" style="float:left;line-height:0"></span><div id="lg" translate="no"></div><h1>Almàssera</h1><div style="color:#777">Mapa 3D - datos abiertos</div>
 <input id="bq" placeholder="🔍 Buscar calle o dirección…" style="width:100%;margin-top:8px;padding:7px 10px;border:1px solid #0002;border-radius:10px;font:inherit"><div id="br"></div>
 <div id="wx"><span id="we">⛅</span><div><b id="wt">–</b><br><small id="wd">cargando…</small></div><div id="wm" style="margin-left:auto;font-size:24px">🌙</div></div>
 <div id="rn"></div><div id="rnl">🌧️ Probabilidad de lluvia · próximas 12 h</div>
@@ -129,15 +129,15 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 <input id="mt"><input type="checkbox" id="mp"><input type="file" id="lf"><input id="px">
 </div></div>
 <div class="p" id="ab"></div>
-<div class="p" id="cp">© 2026 Gersón Beltrán · <a href="https://gersonbeltran.com" target="_blank" rel="noopener">gersonbeltran.com</a> · elaborado a partir de datos abiertos<br><span id="vis"></span></div></div>
+<div class="p" id="cp">© 2026 Gersón Beltrán · <a href="https://gersonbeltran.com" target="_blank" rel="noopener">gersonbeltran.com</a> · elaborado a partir de datos abiertos</div></div>
 <div class="p" id="pl"><h3>PUNTOS DE INTERÉS</h3><input id="q" placeholder="Buscar punto de interés…"><div style="margin-bottom:6px"><button class="alt" id="ga">Todos</button> <button class="alt" id="gn">Ninguno</button></div><div id="ll">cargando…</div>
 <h3 style="margin-top:10px">OTRAS CAPAS</h3>
 <label style="display:block;margin:4px 0"><input type="checkbox" id="mlc" checked> 📷 Fotos Vía Verde</label></div>
 <div id="cxp"></div>
 <div class="p" id="bar">
 <span id="sunl">☀</span><span id="amb"></span><div id="hrw"><div id="tl"></div><input id="hr" type="range" min="0" max="24" step=".1"></div><button class="alt" id="now">Ahora</button><button class="alt" id="bd">☀️ Día</button><button class="alt" id="ba">🌇 Atardecer</button><button class="alt" id="bn">🌙 Noche</button>
-<span>Altura</span><input id="hh" type="range" min=".5" max="3" step=".1" value="1" style="width:90px">
-<span>Relieve</span><input id="ex" type="range" min="0" max="4" step=".25" value="1.5" style="width:90px">
+<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span>Altura</span><input id="hh" type="range" min=".5" max="3" step=".1" value="1" style="width:90px"></span>
+<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span>Relieve</span><input id="ex" type="range" min="0" max="4" step=".25" value="1.5" style="width:90px"></span>
 <button class="alt" id="home">⌂ Municipio</button><button class="alt" id="cmp">⏳ Ayer y hoy</button><button id="orb">⟳ Órbita</button><button id="tour">▶ Recorrido</button></div>
 <div id="hint">🖱 Arrastrar: mover · Mayús, Alt o clic derecho + arrastrar: girar e inclinar · Rueda: zoom · O usa los botones ⟲ ⟳ ⤒ ⤓</div>
 <div id="cmpH"><i></i><b>⇆</b></div>
@@ -909,7 +909,7 @@ $('mlc').onchange=e=>['mlyl','mlyp'].forEach(id=>map.getLayer(id)&&map.setLayout
 CFG.estadisticas&&(()=>{const e=document.createElement('script');e.async=true;e.dataset.goatcounter=`https://${CFG.estadisticas}.goatcounter.com/count`;e.src='https://gc.zgo.at/count.js';document.head.append(e)})();
 // Contador de visitas (servicio externo gratuito; si no responde, no se muestra)
 $('side').append($('hint'),$('cxp'));
-if(CFG.contador&&location.hostname){const i=new Image();i.alt='visitas';i.style.marginTop='6px';i.onload=()=>$('vis').replaceChildren(i);i.src=`https://hits.sh/${location.hostname}/${CFG.contador}.svg?label=visitas&color=1f7a74`}
+if(CFG.contador&&location.hostname){const i=new Image();i.alt='visitas';i.style.marginTop='2px';i.onload=()=>$('vis').replaceChildren(i);i.src=`https://hits.sh/${location.hostname}/${CFG.contador}.svg?label=visitas&color=1f7a74`}
 map.on('click',async e=>{if(!$('hj')||!$('hj').checked)return;const R0=6378137,x=e.lngLat.lng*Math.PI/180*R0,y=Math.log(Math.tan(Math.PI/4+e.lngLat.lat*Math.PI/360))*R0;
  try{const t=await(await fetch(`https://terramapas.icv.gva.es/030521_2015PVAL0100_hojas?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=distribucion_descargas&query_layers=distribucion_descargas&styles=&srs=EPSG:3857&bbox=${x-20},${y-20},${x+20},${y+20}&width=101&height=101&x=50&y=50&info_format=text/plain`)).text();
   new maplibregl.Popup({maxWidth:'320px'}).setLngLat(e.lngLat).setHTML(`<b>Hoja MTN50 del LiDAR</b><pre style="white-space:pre-wrap;font-size:11px;max-height:140px;overflow:auto">${t.slice(0,600).replace(/</g,'&lt;')}</pre>`).addTo(map)}
