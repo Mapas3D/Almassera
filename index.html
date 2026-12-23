@@ -83,7 +83,7 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 #side #hint{position:static;flex:none;max-width:none}#side #cxp{position:sticky;bottom:0;flex:none;max-width:none;background:#fbf6ec}
 </style><style>#nov{background:#33437a!important}</style><style>#hrw{padding-top:0;vertical-align:middle;text-align:center}#tl{position:static;height:auto;margin-bottom:4px}#tl select{max-width:100%;font-size:12px}
 .maplibregl-ctrl-group button{color:#26302b!important;font-size:17px}
-.maplibregl-ctrl-attrib{display:none!important}#cr::after{content:' · © OpenMapTiles'}</style></head><body>
+.maplibregl-ctrl-attrib{display:none!important}#cr::after{content:' · © OpenMapTiles'}</style><style>.fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}#datos{display:flex;flex-wrap:wrap;gap:6px}#hrw{padding-top:0}#tl{margin-bottom:6px}#tl select{width:100%}</style></head><body>
 <div id="map"></div><div id="map2"></div><canvas id="fx"></canvas><div id="clouds"></div><div id="fog"></div><div id="glare"></div><div id="nov"></div>
 <button id="tg">☰</button><div id="side"><div class="p" id="hud"><span id="vis" style="float:left;line-height:0"></span><div id="lg" translate="no"></div><h1>Almàssera</h1><div style="color:#777">Mapa 3D - datos abiertos</div>
 <input id="bq" placeholder="🔍 Buscar calle o dirección…" style="width:100%;margin-top:8px;padding:7px 10px;border:1px solid #0002;border-radius:10px;font:inherit"><div id="br"></div>
@@ -93,13 +93,14 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 <div id="live" title="En vivo: vuelos · trenes · incidencias de la DGT"><a id="gf" href="#" title="Ver los aviones en el mapa">✈️ <b id="sf">–</b></a> &nbsp;<a id="gt" href="#" title="Ver los trenes en el mapa">🚆 <b id="stn">–</b></a> &nbsp;<a id="gd" href="#" title="Ver las incidencias en el mapa">🚧 <b id="si">–</b></a></div><div hidden><b id="sb"></b><b id="sar"></b><b id="ss"></b></div></div>
 <div class="p" id="lay"><h3>EXPLORA</h3>
 <details open><summary>🎬 Simulación</summary><div class="gb">
-<label>Día <select id="dsel"><option value="">Hoy</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles (mercado)</option><option value="4">Jueves (mercado)</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+<div id="tl"></div><div class="fila"><button class="alt" id="bd">☀️ Día</button><button class="alt" id="ba">🌇 Atardecer</button><button class="alt" id="bn">🌙 Noche</button></div><label>Día <select id="dsel"><option value="">Hoy</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles (mercado)</option><option value="4">Jueves (mercado)</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
 <label>Tiempo <select id="wxs" style="width:100%"><option value="">Tiempo real</option><option value="sol">☀️ Soleado</option><option value="nub">☁️ Nublado</option><option value="llu">🌧️ Lluvia</option><option value="nie">❄️ Nieve</option><option value="nbl">🌫️ Niebla</option><option value="tor">⛈️ Tormenta</option></select></label></div></details>
-<details><summary>🛰️ Ortofotos y mapas</summary><div class="gb">
+<details><summary>🗺️ Mapa base</summary><div class="gb"><div class="fila"><button class="alt" id="cmp">⏳ Ayer y hoy</button><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span>Altura</span><input id="hh" type="range" min=".5" max="3" step=".1" value="1" style="width:90px"></span><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span>Relieve</span><input id="ex" type="range" min="0" max="4" step=".25" value="1.5" style="width:90px"></span></div>
 <select id="hist" style="width:100%"></select>
 <label>Transparencia <input id="ho" type="range" min="0" max="1" step=".05" value=".9" style="width:100px"></label>
 <label><input type="checkbox" data-l="portales"> 🏠 Portales (Cartociudad)</label>
 <label><input type="checkbox" id="pcc"> 📐 Parcelas catastrales (Catastro 2026)</label></div></details>
+<details open><summary>📊 Datos del territorio</summary><div class="gb" id="datos"></div></details>
 <details><summary>🧰 Herramientas</summary><div class="gb">
 <button class="alt" id="shot">📷 Captura</button> <button class="alt" id="exp">⬇ GeoJSON</button> <button class="alt" id="ld">⬇ JSON-LD</button><br>
 <button class="alt" id="mdr" style="margin-top:6px">📏 Medir</button> <button class="alt" id="mcl">Borrar</button><div id="md" style="margin:6px 0 0;font-size:12px;color:#555">Activa «Medir» y haz clic en el mapa</div></div></details>
@@ -137,10 +138,8 @@ body.nt .cl{background:#8794b3}@keyframes drift{to{transform:translateX(170vw)}}
 <label style="display:block;margin:4px 0"><input type="checkbox" id="mlc" checked> 📷 Fotos Vía Verde</label></div>
 <div id="cxp"></div>
 <div class="p" id="bar">
-<span id="sunl">☀</span><span id="amb"></span><div id="hrw"><div id="tl"></div><input id="hr" type="range" min="0" max="24" step=".1"></div><button class="alt" id="now">Ahora</button><button class="alt" id="bd">☀️ Día</button><button class="alt" id="ba">🌇 Atardecer</button><button class="alt" id="bn">🌙 Noche</button>
-<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span>Altura</span><input id="hh" type="range" min=".5" max="3" step=".1" value="1" style="width:90px"></span>
-<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><span>Relieve</span><input id="ex" type="range" min="0" max="4" step=".25" value="1.5" style="width:90px"></span>
-<button class="alt" id="home">⌂ Municipio</button><button class="alt" id="cmp">⏳ Ayer y hoy</button><button id="orb">⟳ Órbita</button><button id="tour">▶ Recorrido</button></div>
+<span id="sunl">☀</span><span id="amb"></span><div id="hrw"><input id="hr" type="range" min="0" max="24" step=".1"></div><button class="alt" id="now">Ahora</button>
+<button class="alt" id="home">⌂ Municipio</button><button id="orb">⟳ Órbita</button><button id="tour">▶ Recorrido</button></div>
 <div id="hint">🖱 Arrastrar: mover · Mayús, Alt o clic derecho + arrastrar: girar e inclinar · Rueda: zoom · O usa los botones ⟲ ⟳ ⤒ ⤓</div>
 <div id="cmpH"><i></i><b>⇆</b></div>
 <div class="p" id="cmpP"><span>⏳ <b>Ayer</b></span><select id="cmpY"></select><span>frente a <b>hoy</b></span><button class="alt" id="cmpX">✕</button></div>
@@ -276,8 +275,8 @@ function gemelo(F){const col=['case',['has','y'],['step',['get','y'],EDAD[0][1],
  map.addLayer({id:'bldw',type:'fill-extrusion',source:'bd',filter:['has','w'],paint:{'fill-extrusion-height':['get','render_height'],'fill-extrusion-pattern':PAT}},'sombras'in map.style._layers?'sombras':'mask');
  map.setFilter('bld',['!',['has','w']]);
  const bt=document.createElement('button'),lg=document.createElement('div');bt.className='alt';bt.textContent='🏛 Antigüedad';
- lg.style.cssText='display:none;width:100%;font-size:11px;text-align:center';lg.innerHTML=EDAD.map(e=>`<span style="white-space:nowrap;margin:0 6px"><b style="color:${e[1]}">■</b> ${e[2]}</span>`).join('');
- $('cmp').before(bt);$('bar').append(lg);
+ lg.style.cssText='display:none;width:100%;font-size:11px;text-align:center';lg.innerHTML=EDAD.map(e=>`<span style="display:inline-block;margin:0 6px"><b style="color:${e[1]}">■</b> ${e[2]}</span>`).join('');
+ $('datos').append(bt,lg);
  bt.onclick=()=>{porEdad=!porEdad;bt.classList.toggle('alt',!porEdad);lg.style.display=porEdad?'block':'none';
   map.setPaintProperty('bld','fill-extrusion-color',porEdad?col:['get','c']);
   map.setPaintProperty('bldw','fill-extrusion-color',col);
@@ -291,13 +290,13 @@ const INUNDA={"p":[{"type":"Feature","properties":{"n":1},"geometry":{"type":"Po
 const PEL={1:['#08306b','1 · Cada 25 años, más de 80 cm'],2:['#2161b5','2 · Cada 100 años, más de 80 cm'],3:['#4292c6','3 · Cada 25 años, menos de 80 cm'],4:['#6baed6','4 · Cada 100 años, menos de 80 cm'],5:['#9ecae1','5 · Cada 500 años, más de 80 cm'],6:['#c6dbef','6 · Cada 500 años, menos de 80 cm'],7:['#b39ddb','Geomorfológica (por la forma del terreno)']};
 const RIE={'Muy Alto':'#99000d','Alto':'#e31a1c','Medio':'#fd8d3c','Bajo':'#fecc5c','Muy Bajo':'#ffffb2'};
 function inundacion(){const bar=$('bar'),bt=document.createElement('button'),box=document.createElement('div');let modo='';
- bt.className='alt';bt.textContent='🌊 Inundación';box.style.cssText='display:none;width:100%;max-width:560px;margin:0 auto;font-size:11px;text-align:center';$('cmp').before(bt);bar.append(box);
+ bt.className='alt';bt.textContent='🌊 Inundación';box.style.cssText='display:none;width:100%;max-width:560px;margin:0 auto;font-size:11px;text-align:center';$('datos').append(bt,box);
  const antes=map.getLayer('sombras')?'sombras':map.getLayer('bld')?'bld':undefined;
  map.addSource('inu_p',{type:'geojson',data:{type:'FeatureCollection',features:INUNDA.p}});map.addSource('inu_r',{type:'geojson',data:{type:'FeatureCollection',features:INUNDA.r}});
  map.addLayer({id:'inu_p',type:'fill',source:'inu_p',layout:{visibility:'none'},paint:{'fill-color':['match',['get','n'],...Object.entries(PEL).flatMap(([k,v])=>[+k,v[0]]),'#888'],'fill-opacity':.65}},antes);
  map.addLayer({id:'inu_r',type:'fill',source:'inu_r',layout:{visibility:'none'},paint:{'fill-color':['match',['get','r'],...Object.entries(RIE).flat(),'#888'],'fill-opacity':.65}},antes);
  if(map.getLayer('mask'))map.moveLayer('mask','inu_p');
- const chip=(c,t)=>`<span style="white-space:nowrap;margin:0 6px"><b style="color:${c}">■</b> ${t}</span>`;
+ const chip=(c,t)=>`<span style="display:inline-block;margin:0 6px"><b style="color:${c}">■</b> ${t}</span>`;
  function pinta(m){modo=m;bt.classList.toggle('alt',!m);box.style.display=m?'block':'none';
   ['p','r'].forEach(k=>map.setLayoutProperty('inu_'+k,'visibility',m===k?'visible':'none'));if(!m)return;
   box.innerHTML=`<div><button data-m="p" class="${m==='p'?'':'alt'}">Peligrosidad</button> <button data-m="r" class="${m==='r'?'':'alt'}">Riesgo</button></div>`
