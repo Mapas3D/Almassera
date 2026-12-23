@@ -270,7 +270,7 @@ function sunPos(d,lat,lon){const r=Math.PI/180,n=d/864e5-10957.5,L=(280.46+.9856
  az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(la)-Math.tan(dec)*Math.cos(la))+Math.PI;return{alt:alt/r,az:az/r}}
 let hour=new Date().getHours()+new Date().getMinutes()/60;
 // ---- Gemelo digital: ventanas (encendidas de noche) y edificios por antigüedad
-const EDAD=[[1901,'#6b2d5c','antes de 1901'],[1960,'#b23a48','1901–1959'],[1980,'#e07a2f','1960–1979'],[2000,'#e8c547','1980–1999'],[2010,'#5aa9a0','2000–2009'],[9999,'#3d6fb6','desde 2010']];
+const EDAD=[[1901,'#3b0f70','antes de 1901'],[1960,'#7b2382','1901–1959'],[1980,'#bc3a78','1960–1979'],[2000,'#ed6a5a','1980–1999'],[2010,'#fca65c','2000–2009'],[9999,'#fce37a','desde 2010']];
 let porEdad=false,cols=[],noche=null;
 const esNoche=()=>{const d=new Date();d.setHours(Math.floor(hour),Math.round(hour%1*60),0,0);return sunPos(+d,C[1],C[0]).alt<-4};
 function ventana(c,n){const k=document.createElement('canvas');k.width=48;k.height=34;const g=k.getContext('2d'),f=n?.75:1;
@@ -283,8 +283,8 @@ function gemelo(F){const col=['case',['has','y'],['step',['get','y'],EDAD[0][1],
  cols.forEach(c=>ZV.forEach(z=>map.hasImage('v'+z+'_'+c)||map.addImage('v'+z+'_'+c,ventana(c,noche),{pixelRatio:48/(9*pxm*2**z)})));
  map.addLayer({id:'bldw',type:'fill-extrusion',source:'bd',filter:['has','w'],paint:{'fill-extrusion-height':['get','render_height'],'fill-extrusion-pattern':PAT}},'sombras'in map.style._layers?'sombras':'mask');
  map.setFilter('bld',['!',['has','w']]);
- const bt=document.createElement('button'),lg=document.createElement('div');bt.className='alt';bt.textContent='🏛 Antigüedad';
- lg.style.cssText='display:none;width:100%;font-size:11px;text-align:center';lg.innerHTML=EDAD.map(e=>`<span style="display:inline-block;margin:0 6px"><b style="color:${e[1]}">■</b> ${e[2]}</span>`).join('');
+ const bt=document.createElement('button'),lg=document.createElement('div');bt.className='alt';bt.textContent='🏛 Antigüedad de los edificios';
+ lg.style.cssText='display:none;width:100%;font-size:11px;text-align:center';lg.innerHTML='<div><b>Más antiguo</b></div>'+EDAD.map(e=>`<div style="display:flex;align-items:center;gap:8px;justify-content:center"><i style="width:28px;height:13px;background:${e[1]}"></i><span style="width:86px;text-align:left">${e[2]}</span></div>`).join('')+'<div><b>Más nuevo</b></div>';
  $('datos').append(bt,lg);
  bt.onclick=()=>{porEdad=!porEdad;bt.classList.toggle('alt',!porEdad);lg.style.display=porEdad?'block':'none';
   map.setPaintProperty('bld','fill-extrusion-color',porEdad?col:['get','c']);
@@ -1095,6 +1095,7 @@ function trText(txt){if(LANG==='es'||!txt)return txt;const m=PFX.exec(txt);if(!m
  for(const[es,[va,en]]of Object.entries(T)){const m=es.match(/^Cada/);if(m)for(let n=1;n<=6;n++){I18N.va[n+' · '+es]=n+' · '+va;I18N.en[n+' · '+es]=n+' · '+en;I18N.va['Peligrosidad '+n+' · '+es]='Perillositat '+n+' · '+va;I18N.en['Peligrosidad '+n+' · '+es]='Hazard '+n+' · '+en}}
  for(const r of['Muy Alto','Alto','Medio','Bajo','Muy Bajo']){I18N.va['Riesgo de inundación: '+r]='Risc d’inundació: '+T[r][0];I18N.en['Riesgo de inundación: '+r]='Flood risk: '+T[r][1]}}
 {const une=(x,t)=>t(x[1])+' · '+t(x[2]);I18P.push([/^(.+?) · (\p{Extended_Pictographic}.+)$/u,{va:une,en:une}])}
+Object.assign(I18N.va,{'Antigüedad de los edificios':'Antiguitat dels edificis','Más antiguo':'Més antic','Más nuevo':'Més nou'});Object.assign(I18N.en,{'Antigüedad de los edificios':'Age of buildings','Más antiguo':'Oldest','Más nuevo':'Newest'});
 const I18AT=['title','placeholder','aria-label','alt'],noTr=n=>{for(let e=n.nodeType===1?n:n.parentElement;e;e=e.parentElement)if(e.getAttribute&&(e.getAttribute('translate')==='no'||e.tagName==='SCRIPT'||e.tagName==='STYLE'))return true;return false};
 function trNode(n){if(noTr(n))return;if(n.__es===undefined||n.__tr!==n.nodeValue)n.__es=n.nodeValue;const t=trText(n.__es);n.__tr=t;if(n.nodeValue!==t)n.nodeValue=t}
 function trAttrs(el){if(noTr(el))return;const st=el.__at||(el.__at={});for(const a of I18AT){if(!el.hasAttribute(a))continue;const v=el.getAttribute(a);if(!st[a]||st[a].tr!==v)st[a]={es:v};const t=trText(st[a].es);st[a].tr=t;if(t!==v)el.setAttribute(a,t)}}
